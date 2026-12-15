@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#100b18"><title>Scroll Box</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#100b18;color:#eee7fa;font:12px system-ui,sans-serif;overscroll-behavior-x:none}body{height:360vh;overflow-x:hidden}#stage{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,#332344,#100b18 75%)}canvas{display:block;width:100%;height:100%}.hint{position:fixed;bottom:40px;left:50%;transform:translateX(-50%);letter-spacing:.24em;text-transform:uppercase;white-space:nowrap;pointer-events:none;transition:opacity .25s;color:#e3cce9}.hint:after{content:"";display:block;width:1px;height:24px;margin:12px auto 0;background:linear-gradient(transparent,#f3d9fc)}#error{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;text-align:center;padding:30px}#error:empty{display:none}@media(prefers-reduced-motion:reduce){.hint:after{display:none}}
+</style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head>
+<body><div id="stage"></div><div class="hint">Прокрути, чтобы открыть</div><div id="error" role="status"></div>
+<script type="module">
+import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+const mobile=matchMedia('(max-width:700px)'), reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});}catch(e){document.getElementById('error').textContent='Для этой сцены необходим WebGL.';throw e;}
+const dpr=()=>Math.min(devicePixelRatio||1,mobile.matches?1.4:1.75);
+renderer.setPixelRatio(dpr());renderer.setSize(innerWidth,innerHeight);renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.getElementById('stage').appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x100b18);scene.fog=new THREE.FogExp2(0x100b18,.025);
+const pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment();scene.environment=pmrem.fromScene(room,.05).texture;room.dispose();pmrem.dispose();
+const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,80);
+const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.75,.65,.72);composer.addPass(bloom);composer.addPass(new OutputPass());
+scene.add(new THREE.HemisphereLight(0xe4d9ff,0x211328,1.4));
+function light(color,intensity,x,y,z){const l=new THREE.DirectionalLight(color,intensity);l.position.set(x,y,z);scene.add(l);return l;}
+const key=light(0xffe6dc,3.3,5,8,7);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-5;key.shadow.camera.right=5;key.shadow.camera.top=5;key.shadow.camera.bottom=-5;key.shadow.normalBias=.035;
+light(0xae8bff,2.4,-5,3,-4);light(0xe0b5ff,1.4,2,2,-6);
+const glow=new THREE.PointLight(0xf0b0ff,0,9,2);glow.position.set(0,.8,.2);scene.add(glow);
+const lacquer=new THREE.MeshPhysicalMaterial({color:0x36243e,metalness:.28,roughness:.27,clearcoat:1,clearcoatRoughness:.16,envMapIntensity:1.1});
+const gold=new THREE.MeshStandardMaterial({color:0xe9bd83,metalness:1,roughness:.23,envMapIntensity:1.5});
+const velvet=new THREE.MeshPhysicalMaterial({color:0x291223,roughness:.95,sheen:1,sheenColor:new THREE.Color(0x9a385e),sheenRoughness:.9});
+const box=new THREE.Group();scene.add(box);
+function rounded(parent,w,h,d,x,y,z,material,r=.07){const m=new THREE.Mesh(new RoundedBoxGeometry(w,h,d,4,Math.min(r,w/3,h/3,d/3)),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+// Actual hollow container: five separate surfaces instead of a solid block.
+const W=4.2,D=3.0,H=1.36,T=.23,top=.68;
+rounded(box,W,.25,D,0,-.555,0,lacquer,.09);
+rounded(box,W,H-.2,T,0,.10,(D-T)/2,lacquer);
+rounded(box,W,H-.2,T,0,.10,-(D-T)/2,lacquer);
+rounded(box,T,H-.2,D-2*T,(W-T)/2,.10,0,lacquer);
+rounded(box,T,H-.2,D-2*T,-(W-T)/2,.10,0,lacquer);
+rounded(box,W-2*T,.14,D-2*T,0,-.365,0,velvet);
+for(const s of [-1,1]){
+ rounded(box,W-2*T,1.03,.055,0,.10,s*(D/2-T-.028),velvet,.025);
+ rounded(box,.055,1.03,D-2*T,s*(W/2-T-.028),.10,0,velvet,.025);
+ rounded(box,W,.065,.09,0,top,s*(D/2-.055),gold,.025);
+ rounded(box,.09,.065,D,s*(W/2-.055),top,0,gold,.025);
+ rounded(box,W,.055,.07,0,-.46,s*(D/2+.006),gold,.024);
+ rounded(box,.07,.055,D,s*(W/2+.006),-.46,0,gold,.024);
+}
+for(const x of [-1.76,1.76])for(const z of [-1.17,1.17])rounded(box,.32,.16,.32,x,-.75,z,gold,.06);
+// Rear hinge with lid as a rigid child.
+const hinge=new THREE.Group();hinge.position.set(0,top,-D/2+.035);box.add(hinge);
+const lid=new THREE.Group();lid.position.z=D/2-.035;hinge.add(lid);
+rounded(lid,W,.32,D,0,.16,0,lacquer,.11);
+rounded(lid,W-.48,.08,D-.48,0,-.025,0,velvet,.035);
+for(const s of [-1,1]){
+ rounded(lid,W,.06,.085,0,.045,s*(D/2-.045),gold,.025);
+ rounded(lid,.085,.06,D,s*(W/2-.045),.045,0,gold,.025);
+}
+for(const x of [-1.32,1.32]){const pin=new THREE.Mesh(new THREE.CylinderGeometry(.087,.087,.49,20),gold);pin.rotation.z=Math.PI/2;pin.position.set(x,top,-D/2-.012);box.add(pin);}
+rounded(box,.43,.28,.10,0,.49,D/2+.045,gold,.04);
+const latch=rounded(lid,.34,.25,.10,0,.015,D/2+.045,gold,.04);
+const inset=rounded(box,.13,.09,.03,0,.50,D/2+.104,velvet,.025);
+// Jewel is initially hidden inside; rises above rim only during reveal.
+const jewelRoot=new THREE.Group();jewelRoot.position.set(0,-.10,.10);box.add(jewelRoot);
+const crystal=new THREE.Mesh(new THREE.IcosahedronGeometry(.57,0),new THREE.MeshPhysicalMaterial({color:0xf4c8ff,metalness:.22,roughness:.06,clearcoat:1,transmission:.22,thickness:.8,ior:1.65,emissive:0xc659ff,emissiveIntensity:.35,flatShading:true,envMapIntensity:1.8}));jewelRoot.add(crystal);
+const edge=new THREE.LineSegments(new THREE.EdgesGeometry(crystal.geometry),new THREE.LineBasicMaterial({color:0xffe4fe,transparent:true,opacity:.32}));crystal.add(edge);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x17101e,roughness:.85,metalness:.12}));floor.rotation.x=-Math.PI/2;floor.position.y=-.84;floor.receiveShadow=true;scene.add(floor);
+const count=mobile.matches?100:230,coords=new Float32Array(count*3),seeds=[];
+for(let i=0;i<count;i++)seeds.push([Math.random()*6.283,Math.random(),Math.random(),.3+Math.random()*.7]);
+const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(coords,3));
+const pm=new THREE.PointsMaterial({color:0xffc7ef,size:.025,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending});const points=new THREE.Points(pg,pm);points.frustumCulled=false;box.add(points);
+const pointer=new THREE.Vector2(),smoothed=new THREE.Vector2();window.addEventListener('pointermove',e=>pointer.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),{passive:true});
+let target=0,p=0;function scroll(){target=THREE.MathUtils.clamp(scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight),0,1);}addEventListener('scroll',scroll,{passive:true});scroll();
+const ease=(a,b,v)=>THREE.MathUtils.smoothstep(v,a,b),lerp=THREE.MathUtils.lerp,clock=new THREE.Clock(),hint=document.querySelector('.hint');
+const look=new THREE.Vector3();
+function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clock.getDelta()),time=reduced?0:clock.elapsedTime;
+p=reduced?target:lerp(p,target,1-Math.exp(-dt*5.5));smoothed.lerp(pointer,1-Math.exp(-dt*3));
+const unlock=ease(0,.15,p),open=ease(.10,.68,p),reveal=ease(.48,.88,p),dive=ease(.62,1,p);
+hinge.rotation.x=-open*1.98;latch.rotation.x=-unlock*.48;
+jewelRoot.visible=reveal>.001;jewelRoot.position.y=lerp(-.10,1.13,reveal)+Math.sin(time*1.9)*.055*reveal;jewelRoot.scale.setScalar(lerp(.45,1,reveal));crystal.rotation.set(time*.35,time*.65,time*.18);
+crystal.material.emissiveIntensity=.25+reveal*1.2;glow.intensity=open*4+reveal*7;glow.position.y=lerp(.3,1.15,reveal);
+box.rotation.y=lerp(-.12,.08,open)+(reduced?0:smoothed.x*.09);
+pm.opacity=reveal*.8;
+for(let i=0;i<count;i++){const [a,h,r,s]=seeds[i],y=(h+time*.12*s)%1,angle=a+time*.25,radius=(.12+r*.78)*(1+y*.6);coords[i*3]=Math.cos(angle)*radius;coords[i*3+1]=-.2+y*2.85;coords[i*3+2]=Math.sin(angle)*radius+.10;}pg.attributes.position.needsUpdate=true;
+const aspect=innerWidth/innerHeight,fit=Math.max(1,.95/aspect);
+const angle=lerp(.32,.08,open)-dive*.12+(reduced?0:smoothed.x*.065);
+const distance=lerp(9.7,7.8,open)*fit*(1-dive*.30);
+camera.position.set(Math.sin(angle)*distance,lerp(3.2,4.6,open)*Math.max(1,fit*.75)-dive*1.9+(reduced?0:smoothed.y*.2),Math.cos(angle)*distance);
+look.set(0,lerp(.05,.70,open)+dive*.39,0);camera.lookAt(look);camera.fov=lerp(42,36,dive);camera.updateProjectionMatrix();bloom.strength=.6+reveal*.52;
+hint.style.opacity=String(1-ease(.02,.18,p));composer.render();}
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(dpr());renderer.setSize(innerWidth,innerHeight);composer.setPixelRatio(dpr());composer.setSize(innerWidth,innerHeight);scroll();}
+addEventListener('resize',resize,{passive:true});frame();
+</script></body></html>
