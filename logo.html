@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f8fafc"><title>Siberian Wellness — 3D logo</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f8fafc;color:#182133;font:13px system-ui,sans-serif}#stage{position:fixed;inset:0}canvas{display:block;touch-action:none}header{position:fixed;top:max(22px,env(safe-area-inset-top));left:clamp(20px,5vw,64px);right:clamp(20px,5vw,64px);display:flex;justify-content:space-between;align-items:center;font-size:10px;letter-spacing:.18em;color:#8490a2;pointer-events:none}header strong{font-size:12px;color:#182133;letter-spacing:.12em}footer{position:fixed;bottom:max(28px,env(safe-area-inset-bottom));left:0;right:0;display:grid;justify-items:center;gap:14px;pointer-events:none}h1{font-size:clamp(19px,4.2vw,37px);letter-spacing:.11em;font-weight:450;margin:0;text-align:center}p{margin:0;font-size:10px;letter-spacing:.12em;color:#8291a3;text-align:center}.buttons{display:flex;gap:6px;pointer-events:auto;background:#ffffffb8;border:1px solid #e1e9ef;border-radius:100px;padding:5px;backdrop-filter:blur(16px)}button{border:0;border-radius:100px;background:transparent;color:#445268;font:600 11px system-ui;cursor:pointer;padding:11px 16px}button.active{background:#00aeef;color:white}button:focus-visible{outline:2px solid #00aeef;outline-offset:3px}#err{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none}#err:empty{display:none}@media(max-width:500px){footer{gap:10px}button{padding:10px 12px}header{font-size:8px}header strong{font-size:10px}}
+</style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head><body>
+<div id="stage"></div><header><strong>SIBERIAN WELLNESS</strong><span>3D SYMBOL / 01</span></header>
+<footer><h1>SIBERIAN WELLNESS</h1><p>ПОВЕРНИ ЛОГОТИП ПАЛЬЦЕМ ИЛИ МЫШЬЮ</p><div class="buttons"><button id="assemble" class="active">↻ Сборка</button><button id="spin" aria-pressed="false">Вращение</button><button id="front">Вид спереди</button></div></footer><div id="err" role="status"></div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});}catch(e){document.getElementById('err').textContent='Для просмотра требуется WebGL.';throw e;}
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.8));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;document.getElementById('stage').appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xf8fafc);
+const pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment();scene.environment=pmrem.fromScene(room,.05).texture;room.dispose();pmrem.dispose();
+const camera=new THREE.PerspectiveCamera(36,innerWidth/innerHeight,.1,80);camera.position.set(3.1,1.6,13);
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,-.45,0);controls.enableDamping=true;controls.dampingFactor=.075;controls.enablePan=false;controls.minDistance=7;controls.maxDistance=32;controls.update();
+scene.add(new THREE.HemisphereLight(0xffffff,0xacc5e0,1.7));function light(c,i,x,y,z){const l=new THREE.DirectionalLight(c,i);l.position.set(x,y,z);scene.add(l);}light(0xffffff,2.4,4,7,9);light(0xbde9ff,1.7,-6,3,-4);light(0xffffff,1.4,5,-2,-6);
+const frontMat=new THREE.MeshPhysicalMaterial({color:0x00aeef,metalness:.18,roughness:.27,clearcoat:1,clearcoatRoughness:.16,envMapIntensity:.85});
+const sideMat=new THREE.MeshPhysicalMaterial({color:0x007eae,metalness:.54,roughness:.23,clearcoat:.75,envMapIntensity:1.15});
+// All eleven separate silhouettes traced from the supplied 326 x 289 logo.
+const polys=[
+ [[88,0],[129,0],[162,58],[196,0],[237,0],[162,130]],
+ [[75,7],[54,43],[109,137.5],[150,137.5]],
+ [[250,7],[271,43],[245,87],[204,87]],
+ [[0,137.5],[20.5,101],[71,101],[92,137.5]],
+ [[175,137.5],[195.5,101],[304,101],[325,137.5]],
+ [[0,151.5],[150,151.5],[129,188],[20.5,188]],
+ [[175,151.5],[216,151.5],[271,246],[250,282]],
+ [[233,151.5],[325,151.5],[304,188],[254,188]],
+ [[162,159],[183,195],[129,289],[88,289]],
+ [[79,202],[121,202],[75,282],[54,246]],
+ [[191,210],[236,289],[195,289],[171,246]]
+];
+const logo=new THREE.Group();scene.add(logo);const pieces=[],k=.017;
+for(let i=0;i<polys.length;i++){
+ const poly=polys[i],cx=poly.reduce((s,p)=>s+p[0],0)/poly.length,cy=poly.reduce((s,p)=>s+p[1],0)/poly.length;
+ const shape=new THREE.Shape();poly.forEach(([x,y],j)=>{const a=(x-cx)*k,b=(cy-y)*k;if(j===0)shape.moveTo(a,b);else shape.lineTo(a,b);});shape.closePath();
+ const geo=new THREE.ExtrudeGeometry(shape,{depth:.38,bevelEnabled:true,bevelThickness:.018,bevelSize:.014,bevelSegments:3,steps:1,curveSegments:1});geo.translate(0,0,-.19);
+ const mesh=new THREE.Mesh(geo,[frontMat,sideMat]);logo.add(mesh);
+ const end=new THREE.Vector3((cx-162.5)*k,(144.5-cy)*k,0),dir=end.clone().normalize();
+ const start=end.clone().addScaledVector(dir,2.8+(i%3)*.65);start.z=(i%2?1:-1)*(.8+(i%4)*.43);
+ pieces.push({mesh,end,start,i});
+}
+const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;let started=performance.now(),playing=!reduced,spin=false,angle=0;
+const spinBtn=document.getElementById('spin');
+function setSpin(v){spin=v;spinBtn.classList.toggle('active',v);spinBtn.setAttribute('aria-pressed',String(v));}
+document.getElementById('assemble').onclick=()=>{started=performance.now();playing=true;angle=0;setSpin(false);};
+spinBtn.onclick=()=>setSpin(!spin);
+document.getElementById('front').onclick=()=>{setSpin(false);angle=0;logo.rotation.set(0,0,0);controls.reset();camera.position.set(0,0,Math.max(11,11/(innerWidth/innerHeight)));controls.target.set(0,-.45,0);controls.update();};
+controls.addEventListener('start',()=>setSpin(false));
+function resize(){camera.aspect=innerWidth/innerHeight;const d=Math.max(13,11.8/camera.aspect);controls.maxDistance=Math.max(32,d+4);camera.position.copy(controls.target).add(new THREE.Vector3(.16,.095,1).normalize().multiplyScalar(d));camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.8));renderer.setSize(innerWidth,innerHeight);controls.update();}
+addEventListener('resize',resize,{passive:true});resize();controls.saveState();
+const clock=new THREE.Clock();
+function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clock.getDelta()),elapsed=(performance.now()-started)/1000;
+ for(const d of pieces){const u=playing?THREE.MathUtils.clamp((elapsed-d.i*.075)/1.15,0,1):1,e=1-Math.pow(1-u,3);d.mesh.position.copy(d.start).lerp(d.end,e);d.mesh.rotation.set((1-e)*(.5+d.i*.09),(1-e)*(d.i%2?1.9:-1.6),(1-e)*.8);d.mesh.scale.setScalar(.78+.22*e);}
+ if(elapsed>2.2)playing=false;
+ if(spin)angle+=dt*.55;logo.rotation.y=angle;logo.rotation.x=playing?.09*Math.sin(Math.min(elapsed/2.2,1)*Math.PI):0;
+ controls.update();renderer.render(scene,camera);}
+frame();
+</script></body></html>
