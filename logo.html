@@ -149,7 +149,7 @@ const target=new THREE.Vector3(),camPos=new THREE.Vector3(),macroLook=new THREE.
 const piece0=pieces[0];piece0.start.copy(piece0.end).add(vec(-.8,.35,-.3));
 for(const d of pieces){d.phase=d.i*1.77;d.dir=d.end.clone().normalize();}
 function updatePieces(t){
- const release= smooth(2.2,4.0,t),pass=smooth(9.5,11.15,t)*(1-smooth(12.55,14.2,t));
+ const pass=smooth(9.5,11.15,t)*(1-smooth(12.55,14.2,t));
  const hero=smooth(14,16,t);
  logo.rotation.set(0,0,0);logo.position.set(0,0,0);
  for(const d of pieces){
@@ -193,7 +193,7 @@ function shotCamera(t){
   camPos.set(Math.sin(a)*d,Math.sin(Math.PI*u)*2.1,Math.cos(a)*d);
   const turn=smooth(12.5,13.2,t);
   // Interpolate a look direction around the vertical axis, not through a zero-length vector.
-  const yaw=lerp(Math.PI, -a,turn);
+  const yaw=lerp(Math.PI,a+Math.PI,turn);
   const forward=vec(Math.sin(yaw),-.10*turn,Math.cos(yaw));
   if(turn>=.999)target.set(0,.10,0);else target.copy(camPos).addScaledVector(forward,3.3);
   camera.fov=lerp(56,35,u);
@@ -220,7 +220,7 @@ const cues=[[.05,()=>tone(72,40,1.5,.04,'triangle')],[2.5,whoosh],[3.6,()=>iceCh
 function resize(){camera.aspect=innerWidth/innerHeight;controls.maxDistance=Math.max(40,heroDistance()+12);camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,mobile.matches?1.25:1.6));renderer.setSize(innerWidth,innerHeight);composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(innerWidth,innerHeight);if(inspect)resetHero();}
 addEventListener('resize',resize,{passive:true});resize();
 function frame(){
- requestAnimationFrame(frame);const dt=Math.min(.08,clock.getDelta()),before=playhead;
+ requestAnimationFrame(frame);const dt=Math.min(.25,clock.getDelta()),before=playhead;
  if(playing){playhead=Math.min(D,playhead+dt);for(const [at,fn] of cues)if(before<at&&playhead>=at)fn();if(playhead>=D)setPlaying(false);}
  const t=playhead;
  updatePieces(t);if(inspect)controls.update();else shotCamera(t);
