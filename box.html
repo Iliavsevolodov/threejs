@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#100b18"><title>Scroll Box</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;background:#100b18;color:#eee7fa;font:12px system-ui,sans-serif;overscroll-behavior-x:none}body{height:360vh;overflow-x:hidden}#stage{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,#332344,#100b18 75%)}canvas{display:block;width:100%;height:100%}.hint{position:fixed;bottom:40px;left:50%;transform:translateX(-50%);letter-spacing:.24em;text-transform:uppercase;white-space:nowrap;pointer-events:none;transition:opacity .25s;color:#e3cce9}.hint:after{content:"";display:block;width:1px;height:24px;margin:12px auto 0;background:linear-gradient(transparent,#f3d9fc)}#error{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;text-align:center;padding:30px}#error:empty{display:none}@media(prefers-reduced-motion:reduce){.hint:after{display:none}}
+*{box-sizing:border-box}html,body{margin:0;background:#100b18;color:#eee7fa;font:12px system-ui,sans-serif;overscroll-behavior-x:none}body{height:470vh;overflow-x:hidden}#stage{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,#332344,#100b18 75%)}canvas{display:block;width:100%;height:100%}.hint{position:fixed;bottom:40px;left:50%;transform:translateX(-50%);letter-spacing:.24em;text-transform:uppercase;white-space:nowrap;pointer-events:none;transition:opacity .25s;color:#e3cce9}.hint:after{content:"";display:block;width:1px;height:24px;margin:12px auto 0;background:linear-gradient(transparent,#f3d9fc)}#error{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;text-align:center;padding:30px}#error:empty{display:none}@media(prefers-reduced-motion:reduce){.hint:after{display:none}}
 </style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head>
 <body><div id="stage"></div><div class="hint">Прокрути, чтобы открыть</div><div id="error" role="status"></div>
 <script type="module">
@@ -87,8 +87,8 @@ function diamondGeometry(){
  for(let i=0;i<16;i++){const j=(i+1)%16;tri(girdle[i],lower[i],girdle[j],0);tri(girdle[j],lower[i],lower[j],1);}
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.computeVertexNormals();return geo;
 }
-const crystal=new THREE.Mesh(diamondGeometry(),new THREE.MeshPhysicalMaterial({color:0xffffff,vertexColors:true,metalness:.13,roughness:.035,clearcoat:1,clearcoatRoughness:.025,transmission:.46,thickness:1.4,ior:2.417,reflectivity:1,emissive:0x9ac4ff,emissiveIntensity:.045,flatShading:true,envMapIntensity:3.0}));jewelRoot.add(crystal);
-const edge=new THREE.LineSegments(new THREE.EdgesGeometry(crystal.geometry,8),new THREE.LineBasicMaterial({color:0xe9f7ff,transparent:true,opacity:.12}));crystal.add(edge);
+const crystal=new THREE.Mesh(diamondGeometry(),new THREE.MeshPhysicalMaterial({color:0x7dcfff,vertexColors:true,metalness:.04,roughness:.045,clearcoat:1,clearcoatRoughness:.025,transmission:.78,thickness:.8,ior:2.417,reflectivity:1,attenuationColor:new THREE.Color(0x71c8ff),attenuationDistance:1.8,emissive:0x398bd4,emissiveIntensity:.025,flatShading:true,envMapIntensity:2.2}));jewelRoot.add(crystal);
+const edge=new THREE.LineSegments(new THREE.EdgesGeometry(crystal.geometry,8),new THREE.LineBasicMaterial({color:0xe9f7ff,transparent:true,opacity:.07}));crystal.add(edge);
 // Soft additive optical bloom and star-shaped glints; no flashing strobe.
 function lightTexture(star=false){const canvas=document.createElement('canvas');canvas.width=canvas.height=128;const ctx=canvas.getContext('2d');const g=ctx.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.12,'rgba(255,255,255,.82)');g.addColorStop(.35,'rgba(255,255,255,.21)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(0,0,128,128);if(star){ctx.globalCompositeOperation='lighter';for(let i=0;i<4;i++){ctx.save();ctx.translate(64,64);ctx.rotate(i*Math.PI/4);const line=ctx.createLinearGradient(-62,0,62,0);line.addColorStop(0,'transparent');line.addColorStop(.48,'rgba(255,255,255,.75)');line.addColorStop(.52,'rgba(255,255,255,.75)');line.addColorStop(1,'transparent');ctx.fillStyle=line;ctx.beginPath();ctx.moveTo(-62,0);ctx.lineTo(0,-2.5);ctx.lineTo(62,0);ctx.lineTo(0,2.5);ctx.fill();ctx.restore();}}return new THREE.CanvasTexture(canvas);}
 const haloTex=lightTexture(),starTex=lightTexture(true);
@@ -98,6 +98,57 @@ const whiteCore=sprite(box,haloTex,0xffffff,0,.48,0,1.9);
 const glints=[];for(let i=0;i<8;i++){const a=i*Math.PI/4;glints.push(sprite(crystal,starTex,i%3===0?0xc0e6ff:i%3===1?0xffffff:0xffeed0,Math.cos(a)*.89,.025,Math.sin(a)*.89,.58));}
 const crownGlint=sprite(crystal,starTex,0xffffff,.38,.38,.25,.85);
 glints.push(crownGlint);
+const jewelHalo=sprite(box,haloTex,0x68baff,0,1.3,-.25,2.4);
+jewelHalo.material.depthTest=true;
+// Scroll-scrubbed gemstone spill: each stone has a stable launch, bounce and resting pose.
+const looseMaterial=crystal.material.clone();looseMaterial.transmission=.54;looseMaterial.thickness=.34;looseMaterial.envMapIntensity=1.6;looseMaterial.emissiveIntensity=.008;
+const loose=[],total=mobile.matches?25:36;
+const rng=(n)=>{const a=Math.sin(n*127.1+311.7)*43758.5453;return a-Math.floor(a);};
+const slots=[];for(let layer=0;layer<2;layer++)for(let row=0;row<3;row++)for(let col=0;col<6;col++){if((col===2||col===3)&&row===1&&layer===0)continue;slots.push({x:(col-2.5)*.57,z:(row-1)*.70,layer});}
+for(let i=0;i<total;i++){
+ const slot=slots[i%slots.length],s=.19+rng(i+48)*.095;
+ const mesh=new THREE.Mesh(crystal.geometry,looseMaterial);mesh.scale.setScalar(s);mesh.castShadow=true;scene.add(mesh);
+ const start=new THREE.Vector3(slot.x+(rng(i+10)-.5)*.12,-.295+s*.78+slot.layer*.26,slot.z+(rng(i+70)-.5)*.10);
+ const initial=new THREE.Euler((rng(i+30)-.5)*.22,rng(i+9)*Math.PI*2,(rng(i+31)-.5)*.22);
+ const endEuler=new THREE.Euler(1.02+rng(i+81)*.9,rng(i+82)*6.283,(rng(i+83)-.5)*1.3);
+ const finalQ=new THREE.Quaternion().setFromEuler(endEuler),test=new THREE.Vector3();let low=Infinity;const attr=crystal.geometry.attributes.position;
+ for(let j=0;j<attr.count;j++){test.fromBufferAttribute(attr,j).applyQuaternion(finalQ);low=Math.min(low,test.y*s);}
+ // A fan of staggered endpoints, extending out across the floor in front of the box.
+ const row=Math.floor(i/7),col=i%7;
+ const end=new THREE.Vector3((col-3)*.65+(rng(i+100)-.5)*.30,-.84-low+.012,2.20+row*.43+rng(i+101)*.19);
+ const delay=.29+(i/(total-1))*.39+(rng(i+111)-.5)*.025;
+ loose.push({mesh,start,initial,finalQ,end,delay,s,lane:(col-3)*.43,spin:(rng(i+123)>.5?1:-1)*(2.6+rng(i+124)*3)});
+}
+const localStone=new THREE.Vector3(),worldLip=new THREE.Vector3(),worldStart=new THREE.Vector3(),boxQ=new THREE.Quaternion(),localQ=new THREE.Quaternion(),rollQ=new THREE.Quaternion(),rollAxis=new THREE.Vector3(1,.24,.13).normalize(),support=new THREE.Vector3();
+const smooth01=t=>{t=THREE.MathUtils.clamp(t,0,1);return t*t*(3-2*t);};
+function animateSpill(p){
+ box.updateMatrixWorld(true);box.getWorldQuaternion(boxQ);
+ for(const d of loose){
+  const u=THREE.MathUtils.clamp((p-d.delay)/.27,0,1),m=d.mesh;
+  localQ.setFromEuler(d.initial);
+  if(u<.34){
+   const f=smooth01(u/.34);
+   localStone.copy(d.start).lerp(new THREE.Vector3(d.lane,.78+d.s*.78,1.48+d.s*.25),f);
+   // As stones roll forward, lift them just above the front rim.
+   localStone.y+=Math.sin(Math.PI*f)*.10;
+   m.position.copy(box.localToWorld(localStone));
+   rollQ.setFromAxisAngle(rollAxis,d.spin*f*.45);m.quaternion.copy(boxQ).multiply(localQ).multiply(rollQ);
+  }else{
+   const t=(u-.34)/.66;
+   worldLip.set(d.lane,.78+d.s*.78,1.48+d.s*.25);box.localToWorld(worldLip);
+   const land=THREE.MathUtils.clamp(t/.63,0,1),travel=1-Math.pow(1-land,1.35);
+   m.position.copy(worldLip).lerp(d.end,travel);
+   if(t<.63){m.position.y=THREE.MathUtils.lerp(worldLip.y,d.end.y,land*land)+Math.sin(Math.PI*land)*.19;}
+   else{const b=(t-.63)/.37;m.position.y=d.end.y+Math.abs(Math.sin(b*Math.PI*2))*Math.pow(1-b,2)*.13;}
+   rollQ.setFromAxisAngle(rollAxis,d.spin*(.45+t*1.65));
+   m.quaternion.copy(boxQ).multiply(localQ).multiply(rollQ).slerp(d.finalQ,smooth01((t-.58)/.42));
+   // Clamp the lowest transformed vertex above the floor during impact and rolling.
+   let minY=Infinity;const attr=m.geometry.attributes.position;
+   for(let j=0;j<attr.count;j++){support.fromBufferAttribute(attr,j).applyQuaternion(m.quaternion);minY=Math.min(minY,support.y*d.s);}
+   m.position.y=Math.max(m.position.y,-.84-minY+.012);
+  }
+ }
+}
 const lightDisk=new THREE.Mesh(new THREE.CircleGeometry(1.02,64),new THREE.MeshBasicMaterial({color:0xffdca5,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));lightDisk.rotation.x=-Math.PI/2;lightDisk.position.y=-.275;box.add(lightDisk);
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x17101e,roughness:.85,metalness:.12}));floor.rotation.x=-Math.PI/2;floor.position.y=-.84;floor.receiveShadow=true;scene.add(floor);
 const count=mobile.matches?100:230,coords=new Float32Array(count*3),seeds=[];
@@ -110,25 +161,29 @@ const ease=(a,b,v)=>THREE.MathUtils.smoothstep(v,a,b),lerp=THREE.MathUtils.lerp,
 const look=new THREE.Vector3();
 function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clock.getDelta()),time=reduced?0:clock.elapsedTime;
 p=reduced?target:lerp(p,target,1-Math.exp(-dt*5.5));smoothed.lerp(pointer,1-Math.exp(-dt*3));
-const unlock=ease(0,.15,p),open=ease(.10,.68,p),reveal=ease(.73,.96,p),dive=ease(.80,1,p);
+const unlock=ease(0,.15,p),open=ease(.10,.68,p),reveal=ease(.77,.97,p),dive=ease(.85,1,p);
 hinge.rotation.x=-open*1.98;latch.rotation.x=-unlock*.48;
-jewelRoot.visible=reveal>.001;jewelRoot.position.y=lerp(-.10,1.70,reveal)+Math.sin(time*1.9)*.045*reveal;jewelRoot.scale.setScalar(lerp(.32,1,reveal));crystal.rotation.set(.11+Math.sin(time*.6)*.08,time*.37,.12);
+jewelRoot.visible=true;jewelRoot.position.set(0,lerp(.05,1.83,reveal)+Math.sin(time*1.9)*.045*reveal,lerp(-.11,.48,reveal));jewelRoot.scale.setScalar(lerp(.42,1,reveal));crystal.rotation.set(.11+Math.sin(time*.6)*.08*reveal,time*.37*reveal,.12);
+jewelHalo.position.copy(jewelRoot.position);jewelHalo.position.z-=.44;jewelHalo.material.opacity=reveal*.095;jewelHalo.scale.setScalar(2.75);
 const burst=ease(.12,.48,p)*(1-ease(.58,.88,p)),shine=ease(.16,.60,p);
-crystal.material.emissiveIntensity=0;
-glow.intensity=open*.65;glow.position.y=lerp(.12,.78,open);diamondLight.intensity=reveal*2.2;
+crystal.material.emissiveIntensity=reveal*.025;
+glow.color.setHex(0x9dd6ff);glow.intensity=open*1.2;glow.position.y=lerp(.12,.78,open);diamondLight.intensity=reveal*2.8;
 innerHalo.material.opacity=0;innerHalo.visible=false;
 whiteCore.material.opacity=0;whiteCore.visible=false;
 lightDisk.material.opacity=0;lightDisk.visible=false;
 glints.forEach((g,i)=>{const shimmer=reduced?.7:Math.pow(.5+.5*Math.sin(time*1.4+i*2.4),6);g.material.opacity=reveal*shimmer*.10;g.scale.setScalar((i===8?.78:.49)*(.72+shimmer*.48));});
 
-box.rotation.y=lerp(-.12,.08,open)+(reduced?0:smoothed.x*.09);
+const tilt=ease(.22,.50,p)*(1-ease(.74,.94,p))*.47;
+box.rotation.x=tilt;box.rotation.y=lerp(-.12,.06,open)+(reduced?0:smoothed.x*.045);
+box.position.y=Math.sin(tilt)*1.48;
+animateSpill(p);
 pm.opacity=0;points.visible=false;
 for(let i=0;i<count;i++){const [a,h,r,s]=seeds[i],y=(h+time*.12*s)%1,angle=a+time*.25,radius=(.12+r*.78)*(1+y*.6);coords[i*3]=Math.cos(angle)*radius;coords[i*3+1]=-.2+y*2.85;coords[i*3+2]=Math.sin(angle)*radius+.10;}pg.attributes.position.needsUpdate=true;
 const aspect=innerWidth/innerHeight,fit=Math.max(1,.95/aspect);
 const angle=lerp(.32,.08,open)-dive*.12+(reduced?0:smoothed.x*.065);
-const distance=lerp(lerp(9.7,7.8,open)*fit,Math.max(3.7,3.15/aspect),dive);
-camera.position.set(Math.sin(angle)*distance,lerp(lerp(3.2,4.6,open)*Math.max(1,fit*.75),2.85,dive)+(reduced?0:smoothed.y*.2),Math.cos(angle)*distance);
-look.set(0,lerp(lerp(.05,.70,open),1.70,dive),.10*dive);camera.lookAt(look);camera.fov=lerp(42,38,dive);camera.updateProjectionMatrix();bloom.enabled=false;
+const distance=lerp(lerp(9.7,10.4,open)*fit,Math.max(4.4,3.65/aspect),dive);
+camera.position.set(Math.sin(angle)*distance,lerp(lerp(3.2,6.1,open)*Math.max(1,fit*.75),3.0,dive)+(reduced?0:smoothed.y*.2),Math.cos(angle)*distance);
+look.set(0,lerp(lerp(.05,.37,open),1.64,dive),lerp(open*.85,.48,dive));camera.lookAt(look);camera.fov=lerp(42,39,dive);camera.updateProjectionMatrix();bloom.enabled=true;bloom.threshold=.98;bloom.strength=.13+reveal*.17;bloom.radius=.48;
 hint.style.opacity=String(1-ease(.02,.18,p));composer.render();}
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(dpr());renderer.setSize(innerWidth,innerHeight);composer.setPixelRatio(dpr());composer.setSize(innerWidth,innerHeight);scroll();}
 addEventListener('resize',resize,{passive:true});frame();
