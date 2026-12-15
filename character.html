@@ -6,32 +6,104 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true});}catch(e){document.getElementById('err').textContent='Для просмотра нужен WebGL';throw e;}
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.getElementById('stage').appendChild(renderer.domElement);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.getElementById('stage').appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xe9e9ee);scene.fog=new THREE.Fog(0xe9e9ee,13,35);
 const pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment();scene.environment=pmrem.fromScene(room,.05).texture;room.dispose();pmrem.dispose();
-const camera=new THREE.PerspectiveCamera(36,innerWidth/innerHeight,.1,80);camera.position.set(6,3.8,11);
-const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,2.1,0);controls.enableDamping=true;controls.enablePan=false;controls.minDistance=5.5;controls.maxDistance=20;controls.maxPolarAngle=Math.PI*.49;controls.update();
+const camera=new THREE.PerspectiveCamera(36,innerWidth/innerHeight,.1,80);camera.position.set(4.5,3.6,12.5);
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,2.18,0);controls.enableDamping=true;controls.enablePan=false;controls.minDistance=5.5;controls.maxDistance=20;controls.maxPolarAngle=Math.PI*.49;controls.update();
 scene.add(new THREE.HemisphereLight(0xfffaff,0x9ca5c4,1.8));const key=new THREE.DirectionalLight(0xffefe0,3);key.position.set(4,8,6);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-5;key.shadow.camera.right=5;key.shadow.camera.top=5;key.shadow.camera.bottom=-5;key.shadow.normalBias=.035;scene.add(key);const rim=new THREE.DirectionalLight(0xa6b6ff,2);rim.position.set(-4,5,-4);scene.add(rim);
 function mat(color,roughness=.65){return new THREE.MeshStandardMaterial({color,roughness});}
-const skin=mat(0xeeb38d,.62),hair=mat(0x28212c,.55),shirt=mat(0x7771e8,.78),pants=mat(0x33394c,.82),sole=mat(0xf6f5f0,.7),shoe=mat(0xe9e8ff,.45),eye=mat(0x232339,.2),white=mat(0xfff9f2,.45),mouth=mat(0x9b5051,.8),trim=mat(0x5953b6);
+function texture(kind){
+ const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#b8b8b8';x.fillRect(0,0,256,256);
+ let seed=42;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
+ const im=x.getImageData(0,0,256,256);for(let y=0;y<256;y++)for(let i=0;i<256;i++){const k=(y*256+i)*4,v=184+(rand()-.5)*(kind==='skin'?26:40)+(kind==='cloth'?Math.sin(i*2.7)*11+Math.sin(y*2.7)*11:0);im.data[k]=im.data[k+1]=im.data[k+2]=v;}x.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,3);return t;
+}
+const cloth=texture('cloth'),pores=texture('skin');
+function fabric(c,rough=.84){const m=mat(c,rough);m.bumpMap=cloth;m.bumpScale=.018;return m;}
+function skinMat(c){const m=new THREE.MeshPhysicalMaterial({color:c,roughness:.65,clearcoat:.06,clearcoatRoughness:.65,sheen:.12,sheenColor:new THREE.Color(0xffbd9b)});m.bumpMap=pores;m.bumpScale=.008;return m;}
+const skin=skinMat(0xe4b297),hair=mat(0x302722,.64),shirt=fabric(0x6763be),pants=fabric(0x293443),sole=mat(0xeeeae4,.72),shoe=mat(0xd4d8df,.52),eye=mat(0x292522,.3),white=mat(0xf1ede5,.4),mouth=mat(0xa66560,.77),trim=fabric(0x55539e);
+const iris=mat(0x635345,.35),lip=mat(0xba7e72,.72),nails=mat(0xdab0a0,.62),stitch=fabric(0x414c5b),stubble=mat(0x71554a,.96),hairHighlight=mat(0x49382d,.72);
 const rig=new THREE.Group();scene.add(rig);
 function group(parent,x,y,z){const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);return g;}
 function mesh(parent,geo,material,x,y,z,sx=1,sy=1,sz=1){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
-const sphere=new THREE.SphereGeometry(1,32,24);
+const sphere=new THREE.SphereGeometry(1,40,28);
 const ell=(p,m,x,y,z,sx,sy,sz)=>mesh(p,sphere,m,x,y,z,sx,sy,sz);
 const rb=(p,m,w,h,d,x,y,z,r=.1)=>mesh(p,new RoundedBoxGeometry(w,h,d,5,r),m,x,y,z);
-const hips=group(rig,0,1.42,0);rb(hips,pants,.98,.44,.61,0,.03,0,.18);
-const torso=group(hips,0,.15,0);rb(torso,shirt,1.16,1.10,.76,0,.48,0,.23);ell(torso,trim,0,.99,0,.32,.11,.29);ell(torso,skin,0,1.09,0,.24,.25,.23);
-const head=group(torso,0,1.55,0);ell(head,skin,0,.19,0,.69,.73,.60);for(const s of [-1,1])ell(head,skin,s*.68,.12,0,.14,.21,.14);
-// Hair cap and sculpted swept fringe.
-ell(head,hair,0,.52,-.10,.70,.53,.60);ell(head,hair,0,.32,-.24,.67,.57,.45);for(let i=0;i<6;i++){const m=ell(head,hair,-.47+i*.18,.63+Math.sin(i*.65)*.08,.38,.24,.23,.26);m.rotation.z=-.42;}
-for(const s of [-1,1]){ell(head,skin,s*.68,.11,.04,.12,.17,.13);const brow=ell(head,hair,s*.25,.40,.545,.17,.045,.045);brow.rotation.z=s*-.10;ell(head,white,s*.25,.22,.555,.145,.16,.08);}
-const eyes=[-1,1].map(s=>ell(head,eye,s*.25,.215,.625,.080,.102,.035));for(const s of [-1,1])ell(head,white,s*.25-.023,.25,.654,.024,.027,.014);
-ell(head,skin,0,.065,.601,.107,.116,.14);
-const smileCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(-.155,-.13,.53),new THREE.Vector3(-.075,-.18,.567),new THREE.Vector3(.025,-.19,.57),new THREE.Vector3(.14,-.125,.54)]);mesh(head,new THREE.TubeGeometry(smileCurve,24,.026,8,false),mouth,0,0,0);
-const arms=[],legs=[];for(const s of [-1,1]){
- const shoulder=group(torso,s*.62,.84,0);ell(shoulder,shirt,0,-.17,0,.25,.29,.26);const elbow=group(shoulder,0,-.36,0);ell(elbow,skin,0,-.22,0,.15,.29,.16);ell(elbow,skin,0,-.49,0,.19,.21,.14);ell(elbow,skin,-s*.13,-.45,.055,.085,.12,.09);arms.push({shoulder,elbow,s});
- const leg=group(hips,s*.28,-.11,0);rb(leg,pants,.42,.60,.49,0,-.27,0,.16);const knee=group(leg,0,-.53,0);rb(knee,pants,.37,.57,.43,0,-.21,0,.14);const foot=group(knee,0,-.51,0);rb(foot,sole,.46,.12,.79,0,-.14,.15,.055);rb(foot,shoe,.45,.28,.74,0,0,.15,.13);for(let i=0;i<3;i++)rb(foot,sole,.25,.028,.045,0,.135,.11+i*.09,.013);legs.push({leg,knee,foot,s});
+function profile(p,m,points,x,y,z,depth=1){const geo=new THREE.LatheGeometry(points.map(a=>new THREE.Vector2(a[1],a[0])),48);return mesh(p,geo,m,x,y,z,1,1,depth);}
+function tube(p,m,pts,r=.012){return mesh(p,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(a=>new THREE.Vector3(...a))),Math.max(12,pts.length*5),r,6,false),m,0,0,0);}
+function seam(p,m,pts,r=.008){const a=tube(p,m,pts,r);a.castShadow=false;return a;}
+const hips=group(rig,0,1.98,0);
+profile(hips,pants,[[-.24,.02],[-.23,.32],[-.12,.43],[.06,.45],[.19,.38],[.22,.02]],0,0,0,.68);
+const torso=group(hips,0,.12,0);
+profile(torso,shirt,[[-.05,.02],[-.05,.39],[.04,.43],[.26,.40],[.46,.43],[.68,.51],[.85,.54],[.96,.43],[1.04,.22],[1.07,.02]],0,0,0,.60);
+profile(torso,trim,[[0,.40],[.045,.427],[.06,.417]],0,-.015,0,.61);
+ell(torso,skin,0,1.07,0,.145,.23,.145);
+const collar=mesh(torso,new THREE.TorusGeometry(.164,.028,12,48),trim,0,1.035,0,1.25,1.04,1);collar.rotation.x=Math.PI/2;
+for(const s of [-1,1]){
+ seam(torso,trim,[[s*.34,.93,.12],[s*.43,.78,.22],[s*.42,.54,.24]],.009);
+ seam(torso,trim,[[s*.38,.08,.15],[s*.40,.20,.14],[s*.37,.35,.17]],.009);
+}
+seam(torso,trim,[[-.33,.12,.17],[-.20,.10,.245],[.02,.12,.26],[.22,.11,.23],[.34,.14,.16]],.009);
+// Sculpted smaller adult-proportioned head; oval cranium, defined jaw and facial planes.
+const head=group(torso,0,1.39,0);
+profile(head,skin,[[-.25,.025],[-.23,.14],[-.17,.23],[-.08,.285],[.02,.303],[.14,.32],[.27,.316],[.38,.29],[.47,.22],[.51,.02]],0,0,0,.87);
+ell(head,skin,0,-.145,.145,.19,.105,.15);
+for(const s of [-1,1]){
+ ell(head,skin,s*.29,.025,.005,.066,.123,.078);
+ ell(head,lip,s*.323,.028,.052,.025,.071,.025);
+ ell(head,skin,s*.156,.012,.191,.132,.105,.091);
+ ell(head,skin,s*.13,.167,.214,.132,.065,.060);
+}
+// Hairline and many overlapping sculpted locks with fine strand curves.
+ell(head,hair,0,.31,-.045,.323,.224,.286);ell(head,hair,0,.12,-.16,.299,.26,.15);
+for(const s of [-1,1])ell(head,hair,s*.277,.20,-.065,.047,.155,.16);
+for(let i=0;i<12;i++){
+ const x=-.245+i*.044,z=.18+Math.sin(i/11*Math.PI)*.052,y=.34+Math.sin(i/11*Math.PI)*.08;
+ const lock=ell(head,hair,x,y,z,.075,.105,.103);lock.rotation.z=-.42+i*.028;
+ for(let j=0;j<3;j++){const a=x+(j-1)*.018;seam(head,hairHighlight,[[a-.045,y+.055,z+.035],[a-.012,y+.084,z+.064],[a+.018,y+.055,z+.096]],.0033);}
+}
+const eyes=[];
+for(const s of [-1,1]){
+ const x=s*.133,y=.114;
+ const socket=group(head,x,y,.245);ell(socket,white,0,0,0,.084,.047,.037);
+ ell(socket,iris,0,0,.029,.035,.038,.015);const pupil=ell(socket,eye,0,0,.040,.018,.024,.008);eyes.push(socket);
+ ell(socket,white,-.011,.013,.047,.009,.009,.004);
+ tube(head,skin,[[x-.087,y,.245],[x-.048,y+.041,.274],[x+.035,y+.047,.274],[x+.083,y+.003,.245]],.014);
+ tube(head,skin,[[x-.086,y-.004,.245],[x-.03,y-.038,.269],[x+.04,y-.037,.267],[x+.084,y,.244]],.011);
+ tube(head,hair,[[x-.082,.200,.247],[x-.038,.218,.268],[x+.025,.222,.269],[x+.082,.201,.244]],.015);
+}
+ell(head,skin,0,.103,.277,.047,.111,.063);ell(head,skin,0,.007,.323,.057,.044,.058);
+for(const s of [-1,1]){ell(head,skin,s*.042,-.011,.301,.034,.026,.037);ell(head,stubble,s*.029,-.027,.325,.013,.009,.008);}
+tube(head,lip,[[-.084,-.085,.242],[-.04,-.075,.277],[0,-.083,.284],[.04,-.075,.277],[.084,-.085,.242]],.012);
+tube(head,mouth,[[-.083,-.085,.252],[0,-.097,.286],[.083,-.085,.252]],.008);
+tube(head,lip,[[-.071,-.094,.252],[0,-.113,.281],[.071,-.094,.252]],.013);
+// Subtle beard stubble, distributed along jaw rather than a solid painted beard.
+for(let i=0;i<94;i++){const a=-1.05+2.10*((i*47%97)/97),yy=-.205+.095*((i*19%101)/101),rx=.20+(yy+.205)*.72;const x=Math.sin(a)*rx,z=Math.cos(a)*rx*.86+.043;if(Math.abs(x)<.075&&yy>-.13)continue;const dot=ell(head,stubble,x,yy,z,.0035,.005,.0027);dot.castShadow=false;}
+const arms=[],legs=[];
+for(const s of [-1,1]){
+ const shoulder=group(torso,s*.49,.88,0);
+ profile(shoulder,shirt,[[-.29,.155],[-.285,.174],[-.08,.188],[.08,.176],[.14,.08],[.14,.001]],0,0,0,.96);
+ profile(shoulder,trim,[[-.30,.155],[-.285,.163],[-.265,.164]],0,0,0,.96);
+ profile(shoulder,skin,[[-.53,.102],[-.50,.114],[-.32,.132],[-.27,.135]],0,0,0,.93);
+ const elbow=group(shoulder,0,-.51,0);ell(elbow,skin,0,0,0,.112,.105,.111);
+ profile(elbow,skin,[[-.47,.071],[-.39,.082],[-.25,.105],[-.10,.118],[0,.109]],0,0,0,.91);
+ const hand=group(elbow,0,-.46,0);ell(hand,skin,0,-.108,0,.106,.145,.065);
+ for(let i=0;i<4;i++){const x=-.073+i*.048,len=[.115,.143,.138,.10][i];const finger=group(hand,x,-.195,0);finger.rotation.x=-.11-i*.035;ell(finger,skin,0,-len*.45,0,.027,len*.64,.029);ell(finger,nails,0,-len*.77,.022,.018,.030,.007);}
+ const thumb=ell(hand,skin,-s*.105,-.095,.032,.039,.096,.037);thumb.rotation.z=-s*.48;
+ arms.push({shoulder,elbow,s});
+ const leg=group(hips,s*.235,-.11,0);
+ profile(leg,pants,[[-.94,.131],[-.83,.148],[-.55,.168],[-.22,.199],[.01,.213],[.09,.14]],0,0,0,1.04);
+ seam(leg,stitch,[[s*.18,-.12,.05],[s*.18,-.33,.06],[s*.16,-.58,.05],[s*.132,-.87,.04]],.007);
+ const knee=group(leg,0,-.91,0);ell(knee,pants,0,0,0,.137,.15,.142);
+ profile(knee,pants,[[-.76,.10],[-.68,.111],[-.49,.128],[-.26,.15],[-.06,.14]],0,0,0,1.05);
+ seam(knee,stitch,[[s*.139,-.04,.04],[s*.148,-.25,.035],[s*.12,-.55,.03],[s*.10,-.72,.025]],.006);
+ for(let k=0;k<3;k++)seam(knee,stitch,[[-.08,-.64-k*.036,.083],[0,-.66-k*.036,.105],[.08,-.64-k*.036,.083]],.005);
+ const foot=group(knee,0,-.76,0);
+ rb(foot,sole,.30,.095,.57,0,-.19,.12,.04);
+ ell(foot,shoe,0,-.105,.145,.145,.13,.275);ell(foot,shoe,0,-.035,-.035,.13,.15,.13);
+ for(let i=0;i<4;i++)seam(foot,sole,[[-.082,-.012-i*.012,.065+i*.043],[0,.009-i*.012,.072+i*.043],[.082,-.012-i*.012,.065+i*.043]],.011);
+ seam(foot,stitch,[[-.13,-.126,-.08],[-.14,-.132,.12],[-.10,-.144,.29]],.006);
+ legs.push({leg,knee,foot,s});
 }
 // Second independently articulated character, with a different outfit and hairstyle color.
 const guest=rig.clone(true);scene.add(guest);guest.visible=false;
@@ -41,9 +113,9 @@ const guestHips=corresponding(hips),guestTorso=corresponding(torso),guestHead=co
 const guestArms=arms.map(a=>({s:a.s,shoulder:corresponding(a.shoulder),elbow:corresponding(a.elbow)}));
 const guestLegs=legs.map(a=>({s:a.s,leg:corresponding(a.leg),knee:corresponding(a.knee),foot:corresponding(a.foot)}));
 const guestEyes=eyes.map(corresponding);
-const guestColors=new Map([[shirt,mat(0x398f83,.78)],[trim,mat(0x28685f)],[pants,mat(0x42464d,.82)],[hair,mat(0x694335,.57)],[skin,mat(0xd99e78,.62)],[shoe,mat(0xf7f0df,.45)]]);
+const guestColors=new Map([[shirt,fabric(0x397d70)],[trim,fabric(0x28594e)],[pants,fabric(0x48494d)],[hair,mat(0x684a35,.62)],[hairHighlight,mat(0x866343,.72)],[skin,skinMat(0xc98e69)],[shoe,mat(0xe9e3d7,.54)],[iris,mat(0x486658,.4)],[stubble,mat(0x78523e,.9)],[lip,mat(0xa46e5c,.73)],[nails,mat(0xc59279,.65)]]);
 guest.traverse(n=>{if(n.isMesh&&guestColors.has(n.material))n.material=guestColors.get(n.material);});
-guest.scale.setScalar(.96);
+guest.scale.setScalar(.97);guestHead.scale.set(1.045,.98,1.035);guestTorso.scale.x=.94;
 let introStart=performance.now();
 const smoothstep=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 function animateArrival(elapsed,t,dt){
@@ -56,7 +128,7 @@ function animateArrival(elapsed,t,dt){
  guest.rotation.y=THREE.MathUtils.lerp(-Math.PI*.48,-.13,turn);
  const gait=smoothstep(4.8,5.05,elapsed)*(1-smoothstep(7.45,8.0,elapsed));
  const phase=(elapsed-4.8)*8.2,cycle=reduced?0:phase;
- guestHips.position.y=1.42+(reduced?0:Math.abs(Math.sin(cycle))*.075*gait);
+ guestHips.position.y=1.98+(reduced?0:Math.abs(Math.sin(cycle))*.075*gait);
  guestHips.rotation.z=Math.sin(cycle)*.035*gait;
  guestTorso.rotation.y=Math.sin(cycle)*.09*gait;
  guestHead.rotation.y=.12*(1-turn)-.13*turn;
@@ -69,7 +141,7 @@ function animateArrival(elapsed,t,dt){
   elbow.rotation.z=s===-1?-hello*(.55+.36*Math.sin(t*7)):0;
  }
  for(const {leg,knee,s} of guestLegs){leg.rotation.x=s*Math.sin(cycle)*.52*gait;leg.rotation.z=s*.025;knee.rotation.x=Math.max(0,-s*Math.sin(cycle))*.7*gait;}
- const blink=1-.93*Math.exp(-Math.pow(((t+1.6)%4.5-2.8)/.075,2));guestEyes.forEach(e=>e.scale.y=.102*(reduced?1:blink));
+ const blink=1-.93*Math.exp(-Math.pow(((t+1.6)%4.5-2.8)/.075,2));guestEyes.forEach(e=>e.scale.y=reduced?1:blink);
  // Keep both characters on screen; platform widens seamlessly with the scene.
  disk.scale.x=1+.64*shift;disk.scale.z=1+.13*shift;
  return shift;
@@ -84,10 +156,10 @@ buttons.forEach(b=>b.addEventListener('click',()=>{autoGesture=false;}));
 document.getElementById('replay').onclick=startGreeting;startGreeting();
 const clock=new THREE.Clock(),mix={idle:1,walk:0,wave:0,dance:0},reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clock.getDelta()),t=reduced?0:clock.elapsedTime;for(const k in mix)mix[k]=THREE.MathUtils.lerp(mix[k],k===mode?1:0,1-Math.exp(-dt*8));const w=mix.walk,v=mix.wave,d=mix.dance,a=t*6,b=t*4;
-hips.position.y=1.42+Math.sin(t*2)*.018*(1-w)+Math.abs(Math.sin(a))*.09*w+Math.abs(Math.sin(b))*.12*d;hips.rotation.z=Math.sin(b)*.09*d;torso.rotation.z=Math.sin(b)*.08*d;torso.rotation.y=Math.sin(a)*.09*w+Math.sin(b)*.16*d;head.rotation.z=Math.sin(t*1.5)*.045+v*.10+Math.sin(b)*.09*d;head.rotation.y=Math.sin(t*.7)*.09+Math.sin(b)*.13*d;
+hips.position.y=1.98+Math.sin(t*2)*.018*(1-w)+Math.abs(Math.sin(a))*.09*w+Math.abs(Math.sin(b))*.12*d;hips.rotation.z=Math.sin(b)*.09*d;torso.rotation.z=Math.sin(b)*.08*d;torso.rotation.y=Math.sin(a)*.09*w+Math.sin(b)*.16*d;head.rotation.z=Math.sin(t*1.5)*.045+v*.10+Math.sin(b)*.09*d;head.rotation.y=Math.sin(t*.7)*.09+Math.sin(b)*.13*d;
 for(const {shoulder,elbow,s} of arms){shoulder.rotation.z=s*(.17+d*(.65+.35*Math.sin(b+s)));shoulder.rotation.x=s*Math.sin(a)*.55*w+Math.sin(b+s)*.35*d;elbow.rotation.x=-.14-.35*w*Math.max(0,Math.sin(a*s))-.32*d;if(s===1){shoulder.rotation.z+=v*1.85;elbow.rotation.z=v*(.6+.44*Math.sin(t*7));}else{elbow.rotation.z=0;}}
 for(const {leg,knee,s} of legs){leg.rotation.x=s*Math.sin(a)*.49*w+Math.sin(b+s)*.15*d;leg.rotation.z=s*(.025+d*.14);knee.rotation.x=Math.max(0,-s*Math.sin(a))*.75*w+(.12+.1*Math.sin(b))*d;}
-const blink=reduced?1:1-.93*Math.exp(-Math.pow((t%4.5-2.8)/.075,2));eyes.forEach(e=>e.scale.y=.102*blink);animateArrival((performance.now()-introStart)/1000,t,dt);controls.update();renderer.render(scene,camera);}
+const blink=reduced?1:1-.93*Math.exp(-Math.pow((t%4.5-2.8)/.075,2));eyes.forEach(e=>e.scale.y=blink);animateArrival((performance.now()-introStart)/1000,t,dt);controls.update();renderer.render(scene,camera);}
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);if(innerWidth/innerHeight<.75){camera.position.copy(controls.target).add(new THREE.Vector3(4,1.7,13).multiplyScalar(Math.max(1,.65/(innerWidth/innerHeight))));controls.update();}}
 window.addEventListener('resize',resize);resize();frame();
 </script></body></html>
