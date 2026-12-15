@@ -110,25 +110,25 @@ const ease=(a,b,v)=>THREE.MathUtils.smoothstep(v,a,b),lerp=THREE.MathUtils.lerp,
 const look=new THREE.Vector3();
 function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clock.getDelta()),time=reduced?0:clock.elapsedTime;
 p=reduced?target:lerp(p,target,1-Math.exp(-dt*5.5));smoothed.lerp(pointer,1-Math.exp(-dt*3));
-const unlock=ease(0,.15,p),open=ease(.10,.68,p),reveal=ease(.55,.89,p),dive=ease(.72,1,p);
+const unlock=ease(0,.15,p),open=ease(.10,.68,p),reveal=ease(.73,.96,p),dive=ease(.80,1,p);
 hinge.rotation.x=-open*1.98;latch.rotation.x=-unlock*.48;
 jewelRoot.visible=reveal>.001;jewelRoot.position.y=lerp(-.10,1.70,reveal)+Math.sin(time*1.9)*.045*reveal;jewelRoot.scale.setScalar(lerp(.32,1,reveal));crystal.rotation.set(.11+Math.sin(time*.6)*.08,time*.37,.12);
 const burst=ease(.12,.48,p)*(1-ease(.58,.88,p)),shine=ease(.16,.60,p);
-crystal.material.emissiveIntensity=.045+reveal*.075;
-glow.intensity=open*20+burst*45+reveal*7;glow.position.y=lerp(.12,.78,open);diamondLight.intensity=reveal*9;
-innerHalo.material.opacity=shine*(.68+burst*.32)*(1-dive*.64);innerHalo.scale.setScalar(3.3+burst*2.7);
-whiteCore.material.opacity=burst*.94+shine*.19;whiteCore.scale.setScalar(1.4+burst*1.6);
-lightDisk.material.opacity=shine*.78;
-glints.forEach((g,i)=>{const shimmer=reduced?.7:Math.pow(.5+.5*Math.sin(time*1.4+i*2.4),6);g.material.opacity=reveal*(.12+shimmer*.85);g.scale.setScalar((i===8?.78:.49)*(.72+shimmer*.48));});
+crystal.material.emissiveIntensity=0;
+glow.intensity=open*.65;glow.position.y=lerp(.12,.78,open);diamondLight.intensity=reveal*2.2;
+innerHalo.material.opacity=0;innerHalo.visible=false;
+whiteCore.material.opacity=0;whiteCore.visible=false;
+lightDisk.material.opacity=0;lightDisk.visible=false;
+glints.forEach((g,i)=>{const shimmer=reduced?.7:Math.pow(.5+.5*Math.sin(time*1.4+i*2.4),6);g.material.opacity=reveal*shimmer*.10;g.scale.setScalar((i===8?.78:.49)*(.72+shimmer*.48));});
 
 box.rotation.y=lerp(-.12,.08,open)+(reduced?0:smoothed.x*.09);
-pm.opacity=shine*.65*(1-dive*.42);
+pm.opacity=0;points.visible=false;
 for(let i=0;i<count;i++){const [a,h,r,s]=seeds[i],y=(h+time*.12*s)%1,angle=a+time*.25,radius=(.12+r*.78)*(1+y*.6);coords[i*3]=Math.cos(angle)*radius;coords[i*3+1]=-.2+y*2.85;coords[i*3+2]=Math.sin(angle)*radius+.10;}pg.attributes.position.needsUpdate=true;
 const aspect=innerWidth/innerHeight,fit=Math.max(1,.95/aspect);
 const angle=lerp(.32,.08,open)-dive*.12+(reduced?0:smoothed.x*.065);
 const distance=lerp(lerp(9.7,7.8,open)*fit,Math.max(3.7,3.15/aspect),dive);
 camera.position.set(Math.sin(angle)*distance,lerp(lerp(3.2,4.6,open)*Math.max(1,fit*.75),2.85,dive)+(reduced?0:smoothed.y*.2),Math.cos(angle)*distance);
-look.set(0,lerp(lerp(.05,.70,open),1.70,dive),.10*dive);camera.lookAt(look);camera.fov=lerp(42,38,dive);camera.updateProjectionMatrix();bloom.threshold=lerp(.72,.92,dive);bloom.strength=.7+burst*2.1+shine*.65-dive*.46;
+look.set(0,lerp(lerp(.05,.70,open),1.70,dive),.10*dive);camera.lookAt(look);camera.fov=lerp(42,38,dive);camera.updateProjectionMatrix();bloom.enabled=false;
 hint.style.opacity=String(1-ease(.02,.18,p));composer.render();}
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(dpr());renderer.setSize(innerWidth,innerHeight);composer.setPixelRatio(dpr());composer.setSize(innerWidth,innerHeight);scroll();}
 addEventListener('resize',resize,{passive:true});frame();
