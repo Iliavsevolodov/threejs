@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#060e1b"><title>Siberian Wellness — 3D logo</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#060e1b"><title>Siberian Wellness — С наступающим Новым годом!</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f8fafc;color:#182133;font:13px system-ui,sans-serif}#stage{position:fixed;inset:0}canvas{display:block;touch-action:none}header{position:fixed;top:max(22px,env(safe-area-inset-top));left:clamp(20px,5vw,64px);right:clamp(20px,5vw,64px);display:flex;justify-content:space-between;align-items:center;font-size:10px;letter-spacing:.18em;color:#8490a2;pointer-events:none}header strong{font-size:12px;color:#182133;letter-spacing:.12em}footer{position:fixed;bottom:max(28px,env(safe-area-inset-bottom));left:0;right:0;display:grid;justify-items:center;gap:14px;pointer-events:none}h1{font-size:clamp(19px,4.2vw,37px);letter-spacing:.11em;font-weight:450;margin:0;text-align:center}p{margin:0;font-size:10px;letter-spacing:.12em;color:#8291a3;text-align:center}.buttons{display:flex;gap:6px;pointer-events:auto;background:#ffffffb8;border:1px solid #e1e9ef;border-radius:100px;padding:5px;backdrop-filter:blur(16px)}button{border:0;border-radius:100px;background:transparent;color:#445268;font:600 11px system-ui;cursor:pointer;padding:11px 16px}button.active{background:#00aeef;color:white}button:focus-visible{outline:2px solid #00aeef;outline-offset:3px}#err{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none}#err:empty{display:none}@media(max-width:500px){footer{gap:10px}button{padding:10px 12px}header{font-size:8px}header strong{font-size:10px}}
 
@@ -20,7 +20,7 @@ body.light .vignette{opacity:.08}
  
 header{z-index:3;mix-blend-mode:normal;color:#a8c8dd}
 footer{z-index:4;bottom:max(18px,env(safe-area-inset-bottom));gap:18px}
-#titlewrap{gap:7px;opacity:0}
+#titlewrap{display:none;gap:7px;opacity:0}
 #titlewrap h1{font-size:clamp(21px,4vw,48px);font-weight:550;letter-spacing:.13em;color:#e5f5ff;text-shadow:0 2px 28px #389be15c}
 .kicker{color:#8ed8fa;font-size:9px;letter-spacing:.26em}
 .transport{width:min(90vw,540px);pointer-events:auto;background:#09172480;border:1px solid #98d7ff24;border-radius:20px;backdrop-filter:blur(16px);padding:10px 12px 9px;display:grid;gap:8px;box-shadow:0 12px 32px #0003}
@@ -32,8 +32,8 @@ button{color:#b4d2e7;padding:9px 13px}button.active{background:#d2edff;color:#09
 #flash{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at center,#a8e8ff40,transparent 65%);opacity:0}
 @media(max-width:500px){footer{gap:12px}button{padding:9px 10px}.transport{padding:9px}.kicker{font-size:8px}}
 </style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head><body>
-<div id="stage"></div><div class="vignette"></div><div id="flash"></div><header><strong>SIBERIAN WELLNESS</strong><span id="sceneLabel">01 / THE ICE</span></header>
-<footer><div id="titlewrap"><span class="kicker">THE POWER OF SIBERIA</span><h1>SIBERIAN WELLNESS</h1></div><div class="transport"><div class="timeline"><span id="time">00.0</span><input id="seek" type="range" min="0" max="18" step=".01" value="0" aria-label="Перемотка анимации"><span>18.0</span></div><div class="buttons"><button id="assemble">↻ Сначала</button><button id="play" class="active">Ⅱ Пауза</button><button id="front">3D-обзор</button><button id="sound" aria-pressed="false">Звук выкл.</button></div></div></footer><div id="err" role="status"></div>
+<div id="stage" aria-label="Ледяной логотип Siberian Wellness. С наступающим Новым годом!"></div><div class="vignette"></div><div id="flash"></div><header><strong>SIBERIAN WELLNESS</strong><span id="sceneLabel">01 / THE ICE</span></header>
+<footer><div id="titlewrap" aria-hidden="true"><span class="kicker">HAPPY NEW YEAR</span><h1>SIBERIAN WELLNESS</h1></div><div class="transport"><div class="timeline"><span id="time">00.0</span><input id="seek" type="range" min="0" max="20" step=".01" value="0" aria-label="Перемотка анимации"><span>20.0</span></div><div class="buttons"><button id="assemble">↻ Сначала</button><button id="play" class="active">Ⅱ Пауза</button><button id="front">3D-обзор</button><button id="sound" aria-pressed="false">Звук выкл.</button></div></div></footer><div id="err" role="status"></div>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -137,7 +137,60 @@ const mistCanvas=document.createElement('canvas');mistCanvas.width=mistCanvas.he
 const mc=mistCanvas.getContext('2d');const gradient=mc.createRadialGradient(64,64,0,64,64,64);gradient.addColorStop(0,'rgba(255,255,255,.55)');gradient.addColorStop(.38,'rgba(255,255,255,.22)');gradient.addColorStop(1,'rgba(255,255,255,0)');mc.fillStyle=gradient;mc.fillRect(0,0,128,128);
 const mistTex=new THREE.CanvasTexture(mistCanvas),mist=[];
 for(let i=0;i<10;i++){const m=new THREE.SpriteMaterial({map:mistTex,color:i%2?0x227fac:0x88c8ee,opacity:.10,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});const s=new THREE.Sprite(m);s.scale.set(8+rand(i+999)*8,3+rand(i+1009)*4,1);s.position.set((rand(i+1010)-.5)*17,(rand(i+1011)-.5)*8,-4-i*1.6);scene.add(s);mist.push(s);}
-const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches, D=18;
+// Holiday couture: a curved velvet Santa hat, plush cuff and a fluffy pom-pom.
+const hat=new THREE.Group();logo.add(hat);hat.visible=false;
+const velvetRed=new THREE.MeshPhysicalMaterial({color:0xb7142e,roughness:.83,metalness:0,sheen:1,sheenColor:new THREE.Color(0xff5970),sheenRoughness:.65,side:THREE.DoubleSide});
+const furMat=new THREE.MeshStandardMaterial({color:0xf9fbff,roughness:.96,envMapIntensity:.35});
+const clothCanvas=document.createElement('canvas');clothCanvas.width=clothCanvas.height=128;
+const clothCtx=clothCanvas.getContext('2d'),clothImg=clothCtx.createImageData(128,128);
+for(let i=0;i<128*128;i++){const c=150+Math.floor(rand(i+811)*85);clothImg.data.set([c,c,c,255],i*4);}
+clothCtx.putImageData(clothImg,0,0);const clothTexture=new THREE.CanvasTexture(clothCanvas);clothTexture.wrapS=clothTexture.wrapT=THREE.RepeatWrapping;clothTexture.repeat.set(3,3);velvetRed.bumpMap=clothTexture;velvetRed.bumpScale=.035;
+const hatBodyGeo=(()=>{const p=[],uv=[],idx=[],rows=42,cols=80;
+ for(let j=0;j<=rows;j++){const t=j/rows,rad=1.38*Math.pow(1-t,.80)+.025,cx=.98*t*t+.36*t*t*t,y=1.85*t-.49*Math.pow(t,6),cz=-.08*Math.sin(t*Math.PI);
+  for(let i=0;i<=cols;i++){const a=i/cols*Math.PI*2,fold=1+.035*Math.sin(a*7+t*9)*Math.sin(Math.PI*t)+.018*Math.cos(a*11-t*12);p.push(cx+Math.cos(a)*rad*fold,y+.045*Math.sin(a*5+t*11)*Math.sin(t*Math.PI),cz+Math.sin(a)*rad*.47*fold);uv.push(i/cols,t);}
+ }
+ for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const a=j*(cols+1)+i,b=a+1,c=a+cols+1,d=c+1;idx.push(a,c,b,b,c,d);}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g;})();
+const hatBody=new THREE.Mesh(hatBodyGeo,velvetRed);hat.add(hatBody);
+// Elliptical padded cuff, made as a rounded tube around the brim.
+const cuffGeo=(()=>{const p=[],idx=[],N=96,M=20;for(let i=0;i<=N;i++){const a=i/N*Math.PI*2;for(let j=0;j<=M;j++){const b=j/M*Math.PI*2;p.push((1.37+.145*Math.cos(b))*Math.cos(a),.035+.19*Math.sin(b),(.60+.13*Math.cos(b))*Math.sin(a));}}for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=i*(M+1)+j,b=a+1,c=a+M+1,d=c+1;idx.push(a,b,c,b,d,c);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(idx);g.computeVertexNormals();return g;})();
+const cuff=new THREE.Mesh(cuffGeo,furMat);hat.add(cuff);
+const pom=new THREE.Group();pom.position.set(1.34,1.37,0);hat.add(pom);const pomCore=new THREE.Mesh(new THREE.SphereGeometry(.235,24,16),furMat);pom.add(pomCore);
+const furGeo=new THREE.IcosahedronGeometry(1,0),furCount=440,pomCount=130;
+const fur=new THREE.InstancedMesh(furGeo,furMat,furCount),pomFur=new THREE.InstancedMesh(furGeo,furMat,pomCount);hat.add(fur);pom.add(pomFur);
+for(let i=0;i<furCount;i++){const a=rand(i+4112)*Math.PI*2,b=rand(i+4871)*Math.PI*2,s=.04+rand(i+4190)*.032;dummy.position.set((1.37+.142*Math.cos(b))*Math.cos(a),.035+.18*Math.sin(b),(.60+.12*Math.cos(b))*Math.sin(a));dummy.rotation.set(i*.3,i*.7,i*.4);dummy.scale.set(s,s*.95,s);dummy.updateMatrix();fur.setMatrixAt(i,dummy.matrix);}
+for(let i=0;i<pomCount;i++){const a=rand(i+7021)*Math.PI*2,y=rand(i+7022)*2-1,r=Math.sqrt(1-y*y),s=.043+rand(i+7023)*.035;dummy.position.set(.224*r*Math.cos(a),.224*y,.224*r*Math.sin(a));dummy.rotation.set(i*.3,i*.6,i*.4);dummy.scale.setScalar(s);dummy.updateMatrix();pomFur.setMatrixAt(i,dummy.matrix);}fur.instanceMatrix.needsUpdate=true;pomFur.instanceMatrix.needsUpdate=true;
+// Create actual extruded Cyrillic lettering from locally rasterized glyph contours.
+// No remote font download is needed; black/white contours are triangulated with their holes.
+function textShapes(word){
+ const c=document.createElement('canvas'),ctx=c.getContext('2d'),font='800 104px Arial, sans-serif';ctx.font=font;const metrics=ctx.measureText(word);c.width=Math.ceil(metrics.width)+24;c.height=144;ctx.font=font;ctx.textBaseline='alphabetic';ctx.fillStyle='#fff';ctx.fillText(word,12,112);
+ const w=c.width,hh=c.height,rgba=ctx.getImageData(0,0,w,hh).data,filled=(x,y)=>x>=0&&y>=0&&x<w&&y<hh&&rgba[(y*w+x)*4+3]>127;
+ const edges=[],byStart=new Map(),key=(x,y)=>y*(w+1)+x;
+ function edge(x,y,ex,ey,d){const e={x,y,ex,ey,d,used:false};edges.push(e);const k=key(x,y);if(!byStart.has(k))byStart.set(k,[]);byStart.get(k).push(e);}
+ for(let y=0;y<hh;y++)for(let x=0;x<w;x++)if(filled(x,y)){if(!filled(x,y-1))edge(x,y,x+1,y,0);if(!filled(x+1,y))edge(x+1,y,x+1,y+1,1);if(!filled(x,y+1))edge(x+1,y+1,x,y+1,2);if(!filled(x-1,y))edge(x,y+1,x,y,3);}
+ const loops=[];
+ for(const start of edges){if(start.used)continue;let e=start,points=[],closed=false;for(let n=0;n<=edges.length;n++){e.used=true;points.push([e.x,e.y]);if(e.ex===start.x&&e.ey===start.y){closed=true;break;}const next=(byStart.get(key(e.ex,e.ey))||[]).filter(a=>!a.used);if(!next.length)break;const order=[1,0,3,2];next.sort((a,b)=>order.indexOf((a.d-e.d+4)%4)-order.indexOf((b.d-e.d+4)%4));e=next[0];}if(!closed||points.length<4)continue;
+  const simple=points.filter((p,i)=>{const a=points[(i+points.length-1)%points.length],b=points[(i+1)%points.length];return (p[0]-a[0])*(b[1]-p[1])!==(p[1]-a[1])*(b[0]-p[0]);});
+  const v=simple.map(([x,y])=>new THREE.Vector2((x-12)/104,(112-y)/104));const area=THREE.ShapeUtils.area(v);if(Math.abs(area)>.0005)loops.push({v,area});
+ }
+ const outers=loops.filter(l=>l.area<0),holes=loops.filter(l=>l.area>0);
+ function contains(poly,p){let hit=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a.y>p.y)!=(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)hit=!hit;}return hit;}
+ const shapes=outers.map(l=>({l,shape:new THREE.Shape(l.v)}));
+ for(const hole of holes){const candidates=shapes.filter(o=>contains(o.l.v,hole.v[0])).sort((a,b)=>Math.abs(a.l.area)-Math.abs(b.l.area));if(candidates.length)candidates[0].shape.holes.push(new THREE.Path(hole.v));}
+ return {shapes:shapes.map(o=>o.shape),width:metrics.width/104};
+}
+const greeting=new THREE.Group();scene.add(greeting);greeting.visible=false;
+const goldFace=new THREE.MeshPhysicalMaterial({color:0xffe6a9,metalness:.63,roughness:.23,clearcoat:1,envMapIntensity:1.55});
+const goldSide=new THREE.MeshStandardMaterial({color:0xb9792c,metalness:.85,roughness:.30,envMapIntensity:1.45});
+const greetingWords=[];
+for(const [row,words] of [['0',['С','наступающим']],['1',['Новым','годом!']]]){
+ const results=words.map(textShapes),gap=.24,width=results.reduce((a,b)=>a+b.width,0)+gap*(results.length-1),scale=Math.min(1.02,6.65/width);let x=-width*scale/2;
+ results.forEach((v,i)=>{if(v.shapes.length){const geo=new THREE.ExtrudeGeometry(v.shapes,{depth:.14,bevelEnabled:true,bevelThickness:.013,bevelSize:.009,bevelSegments:2,steps:1,curveSegments:1});const m=new THREE.Mesh(geo,[goldFace,goldSide]);greeting.add(m);m.scale.setScalar(scale);const end=new THREE.Vector3(x,Number(row)===0?-3.36:-4.38,.50);greetingWords.push({m,end,scale,i:greetingWords.length});}x+=(v.width+gap)*scale;});
+}
+const festiveLight=new THREE.PointLight(0xffce81,0,12,2);festiveLight.position.set(0,-2.5,4);scene.add(festiveLight);
+// A small burst of snow and gold sparks at the landing, entirely scrubbable.
+const burstCount=mobile.matches?80:150,burstCoords=new Float32Array(burstCount*3),burstGeo=new THREE.BufferGeometry();burstGeo.setAttribute('position',new THREE.BufferAttribute(burstCoords,3));const burstMat=new THREE.PointsMaterial({color:0xe9f7ff,map:new THREE.CanvasTexture(dotCanvas),size:.07,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending});const landingBurst=new THREE.Points(burstGeo,burstMat);landingBurst.frustumCulled=false;scene.add(landingBurst);
+const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches, D=20;
 const seek=document.getElementById('seek'),playBtn=document.getElementById('play'),timeLabel=document.getElementById('time'),titlewrap=document.getElementById('titlewrap'),sceneLabel=document.getElementById('sceneLabel'),flash=document.getElementById('flash'),soundBtn=document.getElementById('sound');
 const smooth=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b),clamp=THREE.MathUtils.clamp,lerp=THREE.MathUtils.lerp;
 let playhead=reduced?D:0,playing=!reduced,inspect=false,sound=false,audio=null;
@@ -145,6 +198,7 @@ const clock=new THREE.Clock();
 const vec=(x,y,z)=>new THREE.Vector3(x,y,z);
 const fit=()=>Math.max(1,.86/(innerWidth/innerHeight));
 const heroDistance=()=>Math.max(11.9,10.6/(innerWidth/innerHeight));
+const festiveDistance=()=>Math.max(22,14.4/(innerWidth/innerHeight));
 const target=new THREE.Vector3(),camPos=new THREE.Vector3(),macroLook=new THREE.Vector3(),macroPos=new THREE.Vector3();
 const piece0=pieces[0];piece0.start.copy(piece0.end).add(vec(-.8,.35,-.3));
 for(const d of pieces){d.phase=d.i*1.77;d.dir=d.end.clone().normalize();}
@@ -198,12 +252,12 @@ function shotCamera(t){
   if(turn>=.999)target.set(0,.10,0);else target.copy(camPos).addScaledVector(forward,3.3);
   camera.fov=lerp(56,35,u);
  }else{
-  const u=smooth(15.2,18,t),a=lerp(.10,0,u),d=lerp(hd,hd*.94,u);
-  camPos.set(Math.sin(a)*d,lerp(0,.25,u),Math.cos(a)*d);target.set(0,.08,0);camera.fov=35;
+  const u=smooth(15.2,16.75,t),hold=smooth(17,20,t),a=lerp(.10,0,u),d=lerp(hd,festiveDistance(),u)*(1-.018*hold);
+  camPos.set(Math.sin(a)*d,lerp(0,.15,u),Math.cos(a)*d);target.set(0,lerp(.08,-.28,u),0);camera.fov=35;
  }
  camera.position.copy(camPos);camera.up.set(0,1,0);camera.lookAt(target);camera.updateProjectionMatrix();
 }
-function resetHero(){const d=heroDistance();controls.target.set(0,0,0);camera.position.set(.13*d,.08*d,d);camera.fov=35;camera.updateProjectionMatrix();controls.update();}
+function resetHero(){const d=festiveDistance();controls.target.set(0,-.28,0);camera.position.set(.13*d,.08*d,d);camera.fov=35;camera.updateProjectionMatrix();controls.update();}
 function setPlaying(v){playing=v;playBtn.classList.toggle('active',v);playBtn.textContent=v?'Ⅱ Пауза':'▶ Играть';}
 function restart(){inspect=false;controls.enabled=false;playhead=0;setPlaying(true);}
 document.getElementById('assemble').onclick=restart;
@@ -216,14 +270,25 @@ soundBtn.onclick=()=>{sound=!sound;if(sound&&!initSound())sound=false;soundBtn.t
 function tone(f1,f2,len,vol,type='sine'){if(!sound||audio?.state!=='running')return;const o=audio.createOscillator(),g=audio.createGain(),now=audio.currentTime;o.type=type;o.frequency.setValueAtTime(f1,now);o.frequency.exponentialRampToValueAtTime(f2,now+len);g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(vol,now+.03);g.gain.exponentialRampToValueAtTime(.0001,now+len);o.connect(g).connect(audio.destination);o.start();o.stop(now+len+.01);}
 function whoosh(){tone(180,35,.65,.055,'triangle');}
 function iceChime(i=0){tone(730+i*63,650+i*63,.65,.025);tone(1450+i*126,1310+i*126,.37,.012);}
-const cues=[[.05,()=>tone(72,40,1.5,.04,'triangle')],[2.5,whoosh],[3.6,()=>iceChime(0)],[4.3,()=>iceChime(1)],[5.0,()=>iceChime(2)],[5.7,()=>iceChime(3)],[6.5,()=>iceChime(4)],[9.65,whoosh],[11,()=>tone(130,40,1.0,.07,'triangle')],[13,whoosh],[15.2,()=>{iceChime(0);iceChime(3);iceChime(7);}]];
-function resize(){camera.aspect=innerWidth/innerHeight;controls.maxDistance=Math.max(40,heroDistance()+12);camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,mobile.matches?1.25:1.6));renderer.setSize(innerWidth,innerHeight);composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(innerWidth,innerHeight);if(inspect)resetHero();}
+const cues=[[.05,()=>tone(72,40,1.5,.04,'triangle')],[2.5,whoosh],[3.6,()=>iceChime(0)],[4.3,()=>iceChime(1)],[5.0,()=>iceChime(2)],[5.7,()=>iceChime(3)],[6.5,()=>iceChime(4)],[9.65,whoosh],[11,()=>tone(130,40,1.0,.07,'triangle')],[13,whoosh],[15.05,whoosh],[16.05,()=>{tone(105,48,.25,.07,'triangle');iceChime(5);}],[16.55,()=>iceChime(0)],[16.8,()=>iceChime(3)],[17.05,()=>iceChime(5)],[17.3,()=>{iceChime(7);iceChime(10);}]];
+function resize(){camera.aspect=innerWidth/innerHeight;controls.maxDistance=Math.max(40,festiveDistance()+12);camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,mobile.matches?1.25:1.6));renderer.setSize(innerWidth,innerHeight);composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(innerWidth,innerHeight);if(inspect)resetHero();}
 addEventListener('resize',resize,{passive:true});resize();
 function frame(){
  requestAnimationFrame(frame);const dt=Math.min(.25,clock.getDelta()),before=playhead;
  if(playing){playhead=Math.min(D,playhead+dt);for(const [at,fn] of cues)if(before<at&&playhead>=at)fn();if(playhead>=D)setPlaying(false);}
  const t=playhead;
- updatePieces(t);if(inspect)controls.update();else shotCamera(t);
+ updatePieces(t);
+ // A physical-looking drop, elastic compression and a small settling bounce.
+ const fall=clamp((t-14.8)/1.25,0,1),impact=Math.max(0,t-16.05),bounce=t>=16.05?Math.abs(Math.sin(impact*11))*Math.exp(-impact*4)*.21:0;
+ hat.visible=t>=14.8;hat.position.set(-.26+ .23*(1-fall),2.43+5.9*(1-fall*fall)+bounce,.05);
+ hat.rotation.set(.025*Math.sin(t*2)*(1-fall),.12*(1-fall),-.18+(.75*(1-fall))+Math.sin(impact*9)*Math.exp(-impact*4)*.085*(t>=16.05?1:0));
+ const squash=t>=16.05?Math.sin(impact*14)*Math.exp(-impact*6)*.075:0;hat.scale.set(1+squash*.35,1-squash,1+squash*.35);pom.rotation.z=Math.sin(t*3)*.10*(1-smooth(16.05,17.1,t));
+ const textReveal=smooth(16.35,17.65,t);greeting.visible=t>=16.35;greeting.position.y=.035*Math.sin((t-16.3)*1.6);
+ for(const d of greetingWords){const a=smooth(16.35+d.i*.18,17.1+d.i*.18,t);d.m.visible=a>.001;d.m.position.copy(d.end);d.m.position.z-=2.4*(1-a);d.m.position.y-=.40*(1-a);d.m.rotation.set((1-a)*-.70,(1-a)*(d.i%2?.28:-.28),0);d.m.scale.setScalar(d.scale*(.62+.38*a));}
+ festiveLight.intensity=textReveal*9;
+ const burst=clamp((t-16.05)/1.2,0,1);landingBurst.visible=t>=16.05&&t<17.25;burstMat.opacity=landingBurst.visible?(1-burst)*.75:0;
+ for(let i=0;i<burstCount;i++){const a=rand(i+5200)*Math.PI*2,r=rand(i+5201),d=.8+burst*(1.9+r*.9);burstCoords[i*3]=Math.cos(a)*d;burstCoords[i*3+1]=2.45+Math.sin(a)*.12+burst*(1.5+r*.4)-2.4*burst*burst;burstCoords[i*3+2]=Math.sin(a)*d*.55;}burstGeo.attributes.position.needsUpdate=true;
+ if(inspect)controls.update();else shotCamera(t);
  const rush=smooth(8.7,10.7,t)*(1-smooth(12,13,t)),settle=smooth(14.8,17,t),build=smooth(3,5,t)*(1-smooth(6.6,7.5,t));
  sweep.position.set(lerp(-7,7,smooth(15,18,t))+Math.sin(t*.55)*1.8,3.5,4.8);sweep.intensity=8+settle*8;
  rear.intensity=9+build*7;
@@ -232,9 +297,9 @@ function frame(){
  dustMat.opacity=.65-rush*.12;
  for(let i=0;i<fragmentCount;i++){const [a,r,z,s,q]=fragmentSeeds[i],turn=a+t*.075*(q>.5?1:-1),radius=r+Math.sin(t*.65+i)*.3;dummy.position.set(Math.cos(turn)*radius,Math.sin(turn)*radius,z);dummy.rotation.set(t*.21+i,t*.31+i*.6,t*.14+i*.3);dummy.scale.set(s*.48,s*1.6,s*.70);dummy.updateMatrix();fragments.setMatrixAt(i,dummy.matrix);}fragments.instanceMatrix.needsUpdate=true;
  for(let i=0;i<mist.length;i++){mist[i].position.x=(rand(i+1010)-.5)*17+Math.sin(t*.18+i)*1.1;mist[i].material.opacity=.075+build*.045;}
- const title=smooth(15.45,17.1,t);titlewrap.style.opacity=String(title);titlewrap.style.transform='translate3d(0,'+((1-title)*18)+'px,0)';
+ const title=0;titlewrap.style.opacity=String(title);titlewrap.style.transform='translate3d(0,'+((1-title)*18)+'px,0)';
  flash.style.opacity=String(build*.08+rush*.10);
- sceneLabel.textContent=t<3.2?'01 / THE ICE':t<7.7?'02 / ASSEMBLY':t<10.8?'03 / IMMERSION':t<12.5?'04 / THROUGH THE CORE':t<15.2?'05 / ORBIT':'06 / SIBERIAN WELLNESS';
+ sceneLabel.textContent=t<3.2?'01 / THE ICE':t<7.7?'02 / ASSEMBLY':t<10.8?'03 / IMMERSION':t<12.5?'04 / THROUGH THE CORE':t<14.8?'05 / ORBIT':t<16.35?'06 / CHRISTMAS MAGIC':'07 / HAPPY NEW YEAR';
  seek.value=String(t);timeLabel.textContent=t.toFixed(1).padStart(4,'0');
  composer.render();
 }
