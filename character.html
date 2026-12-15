@@ -33,12 +33,53 @@ const arms=[],legs=[];for(const s of [-1,1]){
  const shoulder=group(torso,s*.62,.84,0);ell(shoulder,shirt,0,-.17,0,.25,.29,.26);const elbow=group(shoulder,0,-.36,0);ell(elbow,skin,0,-.22,0,.15,.29,.16);ell(elbow,skin,0,-.49,0,.19,.21,.14);ell(elbow,skin,-s*.13,-.45,.055,.085,.12,.09);arms.push({shoulder,elbow,s});
  const leg=group(hips,s*.28,-.11,0);rb(leg,pants,.42,.60,.49,0,-.27,0,.16);const knee=group(leg,0,-.53,0);rb(knee,pants,.37,.57,.43,0,-.21,0,.14);const foot=group(knee,0,-.51,0);rb(foot,sole,.46,.12,.79,0,-.14,.15,.055);rb(foot,shoe,.45,.28,.74,0,0,.15,.13);for(let i=0;i<3;i++)rb(foot,sole,.25,.028,.045,0,.135,.11+i*.09,.013);legs.push({leg,knee,foot,s});
 }
+// Second independently articulated character, with a different outfit and hairstyle color.
+const guest=rig.clone(true);scene.add(guest);guest.visible=false;
+const originalNodes=[],guestNodes=[];rig.traverse(n=>originalNodes.push(n));guest.traverse(n=>guestNodes.push(n));
+const corresponding=n=>guestNodes[originalNodes.indexOf(n)];
+const guestHips=corresponding(hips),guestTorso=corresponding(torso),guestHead=corresponding(head);
+const guestArms=arms.map(a=>({s:a.s,shoulder:corresponding(a.shoulder),elbow:corresponding(a.elbow)}));
+const guestLegs=legs.map(a=>({s:a.s,leg:corresponding(a.leg),knee:corresponding(a.knee),foot:corresponding(a.foot)}));
+const guestEyes=eyes.map(corresponding);
+const guestColors=new Map([[shirt,mat(0x398f83,.78)],[trim,mat(0x28685f)],[pants,mat(0x42464d,.82)],[hair,mat(0x694335,.57)],[skin,mat(0xd99e78,.62)],[shoe,mat(0xf7f0df,.45)]]);
+guest.traverse(n=>{if(n.isMesh&&guestColors.has(n.material))n.material=guestColors.get(n.material);});
+guest.scale.setScalar(.96);
+let introStart=performance.now();
+const smoothstep=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
+function animateArrival(elapsed,t,dt){
+ const shift=smoothstep(4.65,5.75,elapsed),arrive=smoothstep(4.8,8.0,elapsed),turn=smoothstep(7.5,8.1,elapsed);
+ rig.position.x=-1.05*shift;
+ guest.visible=elapsed>=4.8;
+ const raw=THREE.MathUtils.clamp((elapsed-4.8)/3.2,0,1);
+ const travel=1-Math.pow(1-raw,1.3);
+ guest.position.set(6.7-5.58*travel,0,-.35+.44*travel);
+ guest.rotation.y=THREE.MathUtils.lerp(-Math.PI*.48,-.13,turn);
+ const gait=smoothstep(4.8,5.05,elapsed)*(1-smoothstep(7.45,8.0,elapsed));
+ const phase=(elapsed-4.8)*8.2,cycle=reduced?0:phase;
+ guestHips.position.y=1.42+(reduced?0:Math.abs(Math.sin(cycle))*.075*gait);
+ guestHips.rotation.z=Math.sin(cycle)*.035*gait;
+ guestTorso.rotation.y=Math.sin(cycle)*.09*gait;
+ guestHead.rotation.y=.12*(1-turn)-.13*turn;
+ guestHead.rotation.z=Math.sin(t*1.6+.7)*.035;
+ const hello=smoothstep(8.05,8.35,elapsed)*(1-smoothstep(9.4,9.85,elapsed));
+ for(const {shoulder,elbow,s} of guestArms){
+  shoulder.rotation.z=s*.17+(s===-1?-1.5*hello:0);
+  shoulder.rotation.x=s*Math.sin(cycle)*.55*gait;
+  elbow.rotation.x=-.14-.35*gait*Math.max(0,Math.sin(cycle*s));
+  elbow.rotation.z=s===-1?-hello*(.55+.36*Math.sin(t*7)):0;
+ }
+ for(const {leg,knee,s} of guestLegs){leg.rotation.x=s*Math.sin(cycle)*.52*gait;leg.rotation.z=s*.025;knee.rotation.x=Math.max(0,-s*Math.sin(cycle))*.7*gait;}
+ const blink=1-.93*Math.exp(-Math.pow(((t+1.6)%4.5-2.8)/.075,2));guestEyes.forEach(e=>e.scale.y=.102*(reduced?1:blink));
+ // Keep both characters on screen; platform widens seamlessly with the scene.
+ disk.scale.x=1+.64*shift;disk.scale.z=1+.13*shift;
+ return shift;
+}
 const ground=mesh(scene,new THREE.PlaneGeometry(200,200),mat(0xe9e9ee),0,-.22,0);ground.rotation.x=-Math.PI/2;ground.castShadow=false;const disk=mesh(scene,new THREE.CylinderGeometry(2.05,2.12,.16,96),mat(0xf3f2f7,.52),0,-.13,0);disk.receiveShadow=true;
 let mode='wave';const buttons=[...document.querySelectorAll('button[data-mode]')];buttons.forEach(b=>b.onclick=()=>{mode=b.dataset.mode;buttons.forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b));});});function chooseMode(next){mode=next;buttons.forEach(b=>{b.classList.toggle('active',b.dataset.mode===next);b.setAttribute('aria-pressed',String(b.dataset.mode===next));});}const greetingWords='<div class="line"><span style="--i:0">Привет!</span></div><div class="line"><span style="--i:1">Меня</span> <span style="--i:2">зовут</span> <span class="name" style="--i:3">Илья!</span></div>';
 const businessWords='<div class="line"><span style="--i:0">Я</span> <span style="--i:1">занимаюсь</span></div><div class="line"><span class="name" style="--i:2">сетевым</span> <span class="name" style="--i:3">бизнесом</span></div>';
 let phraseTimer,exitTimer,autoGesture=true;
 function showWords(markup){const previous=document.getElementById('words');const next=previous.cloneNode(false);next.classList.remove('leaving');next.innerHTML=markup;previous.replaceWith(next);}
-function startGreeting(){clearTimeout(phraseTimer);clearTimeout(exitTimer);autoGesture=true;showWords(greetingWords);chooseMode('wave');phraseTimer=setTimeout(()=>{document.getElementById('words').classList.add('leaving');exitTimer=setTimeout(()=>{showWords(businessWords);if(autoGesture)chooseMode('idle');},380);},2300);}
+function startGreeting(){introStart=performance.now();rig.position.x=0;guest.visible=false;clearTimeout(phraseTimer);clearTimeout(exitTimer);autoGesture=true;showWords(greetingWords);chooseMode('wave');phraseTimer=setTimeout(()=>{document.getElementById('words').classList.add('leaving');exitTimer=setTimeout(()=>{showWords(businessWords);if(autoGesture)chooseMode('idle');},380);},2300);}
 buttons.forEach(b=>b.addEventListener('click',()=>{autoGesture=false;}));
 document.getElementById('replay').onclick=startGreeting;startGreeting();
 const clock=new THREE.Clock(),mix={idle:1,walk:0,wave:0,dance:0},reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -46,7 +87,7 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clock.getDel
 hips.position.y=1.42+Math.sin(t*2)*.018*(1-w)+Math.abs(Math.sin(a))*.09*w+Math.abs(Math.sin(b))*.12*d;hips.rotation.z=Math.sin(b)*.09*d;torso.rotation.z=Math.sin(b)*.08*d;torso.rotation.y=Math.sin(a)*.09*w+Math.sin(b)*.16*d;head.rotation.z=Math.sin(t*1.5)*.045+v*.10+Math.sin(b)*.09*d;head.rotation.y=Math.sin(t*.7)*.09+Math.sin(b)*.13*d;
 for(const {shoulder,elbow,s} of arms){shoulder.rotation.z=s*(.17+d*(.65+.35*Math.sin(b+s)));shoulder.rotation.x=s*Math.sin(a)*.55*w+Math.sin(b+s)*.35*d;elbow.rotation.x=-.14-.35*w*Math.max(0,Math.sin(a*s))-.32*d;if(s===1){shoulder.rotation.z+=v*1.85;elbow.rotation.z=v*(.6+.44*Math.sin(t*7));}else{elbow.rotation.z=0;}}
 for(const {leg,knee,s} of legs){leg.rotation.x=s*Math.sin(a)*.49*w+Math.sin(b+s)*.15*d;leg.rotation.z=s*(.025+d*.14);knee.rotation.x=Math.max(0,-s*Math.sin(a))*.75*w+(.12+.1*Math.sin(b))*d;}
-const blink=reduced?1:1-.93*Math.exp(-Math.pow((t%4.5-2.8)/.075,2));eyes.forEach(e=>e.scale.y=.102*blink);controls.update();renderer.render(scene,camera);}
+const blink=reduced?1:1-.93*Math.exp(-Math.pow((t%4.5-2.8)/.075,2));eyes.forEach(e=>e.scale.y=.102*blink);animateArrival((performance.now()-introStart)/1000,t,dt);controls.update();renderer.render(scene,camera);}
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);if(innerWidth/innerHeight<.75){camera.position.copy(controls.target).add(new THREE.Vector3(4,1.7,13).multiplyScalar(Math.max(1,.65/(innerWidth/innerHeight))));controls.update();}}
 window.addEventListener('resize',resize);resize();frame();
 </script></body></html>
