@@ -1,165 +1,109 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>MINI / 3D Character</title><style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#e9e9ee;color:#171923;font:13px system-ui,sans-serif}#stage{position:fixed;inset:0}canvas{display:block;touch-action:none}header{position:fixed;top:24px;left:25px;right:25px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;letter-spacing:.15em;font-size:10px}header strong{font-size:20px;letter-spacing:-.08em}footer{position:fixed;bottom:max(25px,env(safe-area-inset-bottom));left:0;right:0;display:grid;justify-items:center;gap:12px;pointer-events:none}nav{display:flex;gap:5px;padding:5px;border:1px solid #fff9;border-radius:100px;background:#ffffffa8;backdrop-filter:blur(16px);pointer-events:auto;box-shadow:0 12px 40px #272a4516}button{border:0;border-radius:100px;background:transparent;color:#31323c;padding:11px 17px;font:600 12px system-ui;cursor:pointer}button.active{background:#242536;color:white}button:focus-visible{outline:2px solid #7d68ff;outline-offset:3px}small{font-size:10px;letter-spacing:.07em;color:#6b6d7f}#err{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none}#err:empty{display:none}@media(max-width:500px){header{top:18px;left:18px;right:18px}button{padding:10px 12px}small{font-size:9px}}
- .greeting{position:fixed;left:50%;top:12%;width:min(90vw,720px);transform:translateX(-50%);text-align:center;pointer-events:none;perspective:700px;z-index:2}.greeting span{display:inline-block;font-size:clamp(23px,5vw,62px);font-weight:750;line-height:1.04;letter-spacing:-.06em;opacity:0;transform-origin:50% 70%;animation:arrive 1s cubic-bezier(.16,1,.3,1) forwards;animation-delay:calc(.16s + var(--i)*.16s)}.greeting .name{color:#7771e8}.greeting .line{display:block}.replay{pointer-events:auto;background:#ffffffb0;border:1px solid #fff9;margin-top:12px;padding:8px 13px;font-size:10px;opacity:0;animation:arrive .65s 1.15s forwards}@keyframes arrive{0%{opacity:0;transform:translate3d(0,20px,-240px) rotateX(-35deg);filter:blur(9px)}70%{opacity:1;filter:blur(0)}100%{opacity:1;transform:translate3d(0,0,0) rotateX(0);filter:blur(0)}}@media(max-height:650px){.greeting{top:9%}.greeting span{font-size:clamp(21px,4vw,36px)}.replay{margin-top:5px}}@media(prefers-reduced-motion:reduce){.greeting span,.replay{animation:none;opacity:1;transform:none;filter:none}} #words{transform-style:preserve-3d;will-change:transform,opacity}#words.leaving{animation:depart .38s cubic-bezier(.5,0,.8,.3) forwards}@keyframes depart{to{opacity:0;transform:translate3d(0,-18px,120px) rotateX(18deg);filter:blur(8px)}}@media(prefers-reduced-motion:reduce){#words.leaving{animation:none;opacity:0}}</style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head><body><div id="stage"></div><div class="greeting" aria-label="Привет! Меня зовут Илья! Я занимаюсь сетевым бизнесом."><div id="words" aria-hidden="true"><div class="line"><span style="--i:0">Привет!</span></div><div class="line"><span style="--i:1">Меня</span> <span style="--i:2">зовут</span> <span class="name" style="--i:3">Илья!</span></div></div><button class="replay" id="replay" aria-label="Повторить приветствие">↻ Повторить</button></div><header><strong>mini.</strong><span>CHARACTER LAB / 01</span></header><footer><nav aria-label="Анимации"><button class="active" data-mode="idle">Стоять</button><button data-mode="walk">Ходить</button><button data-mode="wave">Махать</button><button data-mode="dance">Танцевать</button></nav><small>Потяни, чтобы повернуть · щипок или колесо — масштаб</small></footer><div id="err" role="status"></div><script type="module">
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>STICK / Как работает сетевой бизнес</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f4f3ef;color:#171923;font:14px system-ui,sans-serif}#stage{position:fixed;inset:0}canvas{display:block}header{position:fixed;top:max(20px,env(safe-area-inset-top));left:24px;right:24px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:3;font-size:10px;letter-spacing:.14em}header strong{font-size:23px;letter-spacing:-.08em}#shot{font-variant-numeric:tabular-nums;color:#686976}#copy{position:fixed;z-index:2;left:50%;top:12%;width:min(90vw,850px);transform:translateX(-50%);text-align:center;perspective:850px;pointer-events:none}#speaker{font-size:10px;letter-spacing:.19em;font-weight:700;color:#686976;margin-bottom:12px}#words{font-size:clamp(29px,5.6vw,74px);font-weight:780;line-height:1.04;letter-spacing:-.065em;transform-style:preserve-3d}#words span{display:inline-block;opacity:0;animation:word .65s cubic-bezier(.15,1,.25,1) forwards;animation-delay:calc(var(--i)*.075s)}#words .accent{color:#6552e8}@keyframes word{from{opacity:0;transform:translate3d(0,22px,-300px) rotateX(-35deg);filter:blur(8px)}to{opacity:1;transform:translate3d(0,0,0) rotateX(0);filter:blur(0)}}#panel{position:fixed;inset:0;display:grid;place-items:center;z-index:8;background:#f4f3efdf;backdrop-filter:blur(18px);transition:opacity .45s}#panel.hidden{opacity:0;pointer-events:none;visibility:hidden}.intro{text-align:center;padding:24px;max-width:550px}.intro h1{font-size:clamp(55px,12vw,110px);line-height:.82;letter-spacing:-.095em;margin:15px 0 25px}.intro p{font-size:14px;line-height:1.6;color:#626370}.tag{font-size:10px;letter-spacing:.19em;color:#6552e8;font-weight:800}button{cursor:pointer;border:0;border-radius:100px;padding:12px 17px;font:650 12px system-ui;background:#fff;color:#191a25;box-shadow:0 6px 24px #151c2d12}button:focus-visible,input:focus-visible{outline:2px solid #6552e8;outline-offset:4px}#start{background:#242536;color:white;padding:16px 27px;margin-top:8px;font-size:14px}#controls{position:fixed;z-index:4;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(90vw,620px);background:#ffffffb8;border:1px solid #fff;backdrop-filter:blur(18px);padding:10px;border-radius:22px;display:grid;gap:8px;box-shadow:0 8px 40px #272a4510}.bar{display:flex;align-items:center;gap:9px}.bar input{width:100%;accent-color:#6552e8;cursor:pointer}.time{font-size:10px;font-variant-numeric:tabular-nums;color:#666777;white-space:nowrap}.buttons{display:flex;justify-content:center;gap:6px}.buttons button{box-shadow:none;background:#ecebf4;padding:9px 14px}#error{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:9}#error:empty{display:none}@media(max-width:600px){header{left:16px;right:16px}#copy{top:12%;}#words{font-size:clamp(28px,7vw,47px)}#speaker{margin-bottom:8px}#controls{padding:8px}.buttons button{font-size:11px;padding:8px 12px}}@media(prefers-reduced-motion:reduce){#words span{animation:none;opacity:1}}
+</style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head>
+<body><div id="stage"></div><header><strong>stick.</strong><span id="shot">01 / 06</span></header><div id="copy"><div id="speaker"></div><div id="words" aria-live="polite"></div></div><div id="controls"><div class="bar"><span class="time" id="time">00:00</span><input id="seek" type="range" min="0" max="29" step=".01" value="0" aria-label="Перемотка"><span class="time">00:29</span></div><div class="buttons"><button id="pause">▶ Играть</button><button id="restart">↻ Сначала</button><button id="sound" aria-pressed="true">Звук вкл.</button></div></div><div id="panel"><div class="intro"><div class="tag">STICKMAN / SHORT FILM 01</div><h1>Два<br>человека.</h1><p>Один вопрос. Один разговор. И целая сеть.</p><button id="start">▶ Смотреть со звуком</button></div></div><div id="error" role="status"></div>
+<script type="module">
 import * as THREE from 'three';
-import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true});}catch(e){document.getElementById('err').textContent='Для просмотра нужен WebGL';throw e;}
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.getElementById('stage').appendChild(renderer.domElement);
-const scene=new THREE.Scene();scene.background=new THREE.Color(0xe9e9ee);scene.fog=new THREE.Fog(0xe9e9ee,13,35);
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});}catch(e){document.getElementById('error').textContent='Для просмотра нужен WebGL';throw e;}
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.getElementById('stage').appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xf4f3ef);scene.fog=new THREE.Fog(0xf4f3ef,18,55);
 const pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment();scene.environment=pmrem.fromScene(room,.05).texture;room.dispose();pmrem.dispose();
-const camera=new THREE.PerspectiveCamera(36,innerWidth/innerHeight,.1,80);camera.position.set(4.5,3.6,12.5);
-const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,2.18,0);controls.enableDamping=true;controls.enablePan=false;controls.minDistance=5.5;controls.maxDistance=20;controls.maxPolarAngle=Math.PI*.49;controls.update();
-scene.add(new THREE.HemisphereLight(0xfffaff,0x9ca5c4,1.8));const key=new THREE.DirectionalLight(0xffefe0,3);key.position.set(4,8,6);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-5;key.shadow.camera.right=5;key.shadow.camera.top=5;key.shadow.camera.bottom=-5;key.shadow.normalBias=.035;scene.add(key);const rim=new THREE.DirectionalLight(0xa6b6ff,2);rim.position.set(-4,5,-4);scene.add(rim);
-function mat(color,roughness=.65){return new THREE.MeshStandardMaterial({color,roughness});}
-function texture(kind){
- const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#b8b8b8';x.fillRect(0,0,256,256);
- let seed=42;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
- const im=x.getImageData(0,0,256,256);for(let y=0;y<256;y++)for(let i=0;i<256;i++){const k=(y*256+i)*4,v=184+(rand()-.5)*(kind==='skin'?26:40)+(kind==='cloth'?Math.sin(i*2.7)*11+Math.sin(y*2.7)*11:0);im.data[k]=im.data[k+1]=im.data[k+2]=v;}x.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,3);return t;
+const camera=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,.1,100);
+scene.add(new THREE.HemisphereLight(0xffffff,0x9ca6c5,2));const key=new THREE.DirectionalLight(0xfff2e4,3.2);key.position.set(6,12,8);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-14,right:14,top:14,bottom:-14});key.shadow.normalBias=.035;scene.add(key);const rim=new THREE.DirectionalLight(0xb7bdff,1.6);rim.position.set(-5,5,-7);scene.add(rim);
+const mat=(color,roughness=.66)=>new THREE.MeshStandardMaterial({color,roughness});
+const ink=mat(0x242633,.46),violet=mat(0x6552e8,.42),green=mat(0x289e83),paper=mat(0xfaf9f6),gray=mat(0xd1d2dd),gold=mat(0xeab965,.4);
+const ballGeo=new THREE.SphereGeometry(1,32,24),jointGeo=new THREE.SphereGeometry(1,16,12),limbGeo=new THREE.CapsuleGeometry(.085,1,6,12),axis=new THREE.Vector3(0,1,0),v=new THREE.Vector3();
+function mesh(parent,geo,m,x=0,y=0,z=0){const a=new THREE.Mesh(geo,m);a.position.set(x,y,z);a.castShadow=true;a.receiveShadow=true;parent.add(a);return a;}
+function ball(parent,m,r,x,y,z){const a=mesh(parent,ballGeo,m,x,y,z);a.scale.setScalar(r);return a;}
+function rod(parent,m){return mesh(parent,limbGeo,m);}
+function connect(m,a,b,r=.085){v.subVectors(b,a);m.position.copy(a).addScaledVector(v,.5);m.quaternion.setFromUnitVectors(axis,v.clone().normalize());m.scale.set(r/.085,Math.max(.01,v.length())/1.17,r/.085);}
+const V=(x,y,z=0)=>new THREE.Vector3(x,y,z);
+function stick(color){
+ const root=new THREE.Group();scene.add(root);const body=rod(root,color),neck=rod(root,color),head=ball(root,color,.43,0,2.85,0);
+ const eyes=[ball(head,paper,.115,-.34,.08,.91),ball(head,paper,.115,.34,.08,.91)];const mouth=mesh(head,new THREE.TorusGeometry(.24,.037,8,24,Math.PI*.70),paper,0,-.17,.95);mouth.rotation.z=Math.PI*1.15;mouth.scale.set(.85,.65,1);
+ const arm=[-1,1].map(s=>({s,upper:rod(root,color),lower:rod(root,color),joint:ball(root,color,.092,0,0,0),hand:ball(root,color,.12,0,0,0)}));
+ const leg=[-1,1].map(s=>({s,upper:rod(root,color),lower:rod(root,color),joint:ball(root,color,.10,0,0,0),foot:mesh(root,new RoundedBoxGeometry(.23,.17,.40,3,.07),color)}));
+ const shoulders=ball(root,color,.13,0,2.23,0);
+ return {root,body,neck,head,eyes,mouth,arm,leg,shoulders};
 }
-const cloth=texture('cloth'),pores=texture('skin');
-function fabric(c,rough=.84){const m=mat(c,rough);m.bumpMap=cloth;m.bumpScale=.018;return m;}
-function skinMat(c){const m=new THREE.MeshPhysicalMaterial({color:c,roughness:.65,clearcoat:.06,clearcoatRoughness:.65,sheen:.12,sheenColor:new THREE.Color(0xffbd9b)});m.bumpMap=pores;m.bumpScale=.008;return m;}
-const skin=skinMat(0xe4b297),hair=mat(0x302722,.64),shirt=fabric(0x6763be),pants=fabric(0x293443),sole=mat(0xeeeae4,.72),shoe=mat(0xd4d8df,.52),eye=mat(0x292522,.3),white=mat(0xf1ede5,.4),mouth=mat(0xa66560,.77),trim=fabric(0x55539e);
-const iris=mat(0x635345,.35),lip=mat(0xba7e72,.72),nails=mat(0xdab0a0,.62),stitch=fabric(0x414c5b),stubble=mat(0x71554a,.96),hairHighlight=mat(0x49382d,.72);
-const rig=new THREE.Group();scene.add(rig);
-function group(parent,x,y,z){const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);return g;}
-function mesh(parent,geo,material,x,y,z,sx=1,sy=1,sz=1){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
-const sphere=new THREE.SphereGeometry(1,40,28);
-const ell=(p,m,x,y,z,sx,sy,sz)=>mesh(p,sphere,m,x,y,z,sx,sy,sz);
-const rb=(p,m,w,h,d,x,y,z,r=.1)=>mesh(p,new RoundedBoxGeometry(w,h,d,5,r),m,x,y,z);
-function profile(p,m,points,x,y,z,depth=1){const geo=new THREE.LatheGeometry(points.map(a=>new THREE.Vector2(a[1],a[0])),48);return mesh(p,geo,m,x,y,z,1,1,depth);}
-function tube(p,m,pts,r=.012){return mesh(p,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(a=>new THREE.Vector3(...a))),Math.max(12,pts.length*5),r,6,false),m,0,0,0);}
-function seam(p,m,pts,r=.008){const a=tube(p,m,pts,r);a.castShadow=false;return a;}
-const hips=group(rig,0,1.98,0);
-profile(hips,pants,[[-.24,.02],[-.23,.32],[-.12,.43],[.06,.45],[.19,.38],[.22,.02]],0,0,0,.68);
-const torso=group(hips,0,.12,0);
-profile(torso,shirt,[[-.05,.02],[-.05,.39],[.04,.43],[.26,.40],[.46,.43],[.68,.51],[.85,.54],[.96,.43],[1.04,.22],[1.07,.02]],0,0,0,.60);
-profile(torso,trim,[[0,.40],[.045,.427],[.06,.417]],0,-.015,0,.61);
-ell(torso,skin,0,1.07,0,.145,.23,.145);
-const collar=mesh(torso,new THREE.TorusGeometry(.164,.028,12,48),trim,0,1.035,0,1.25,1.04,1);collar.rotation.x=Math.PI/2;
-for(const s of [-1,1]){
- seam(torso,trim,[[s*.34,.93,.12],[s*.43,.78,.22],[s*.42,.54,.24]],.009);
- seam(torso,trim,[[s*.38,.08,.15],[s*.40,.20,.14],[s*.37,.35,.17]],.009);
+const A=stick(ink),B=stick(violet);
+function pose(ch,{walk=0,wave=0,point=0,think=0,bounce=0,phase=0,look=0}={}){
+ const b=.045*Math.abs(Math.sin(phase))*walk+.055*bounce;const hip=V(0,1.28+b,0),sh=V(0,2.23+b,0);
+ connect(ch.body,hip,sh,.115);connect(ch.neck,sh,V(0,2.56+b,0),.09);ch.shoulders.position.copy(sh);ch.head.position.set(0,2.86+b,0);ch.head.rotation.y=look;ch.head.rotation.z=think*.12+wave*.05;
+ for(const {s,upper,lower,joint,hand} of ch.arm){const start=V(s*.11,2.19+b,0);let e=V(s*.37,1.77+b,s*Math.sin(phase)*.34*walk),w=V(s*.38,1.27+b,s*Math.sin(phase)*.6*walk);
+ if(s===1){e.lerp(V(.65,2.26+b,.03),wave);w.lerp(V(.76+.13*Math.sin(phase*1.8),2.85+b,.06),wave);e.lerp(V(.59,2.03+b,.02),point);w.lerp(V(1.0,2.12+b,.03),point);}
+ if(s===-1){e.lerp(V(-.40,1.91+b,.15),think);w.lerp(V(-.14,2.55+b,.38),think);}
+ connect(upper,start,e);connect(lower,e,w);joint.position.copy(e);hand.position.copy(w);}
+ for(const {s,upper,lower,joint,foot} of ch.leg){const start=V(s*.10,1.31+b,0),swing=Math.sin(phase)*s*walk;const knee=V(s*.17,.68+b,.34*swing),end=V(s*.23,.13+Math.max(0,swing)*.24,.57*swing);connect(upper,start,knee,.095);connect(lower,knee,end,.09);joint.position.copy(knee);foot.position.copy(end).add(V(0,-.035,.10));foot.rotation.x=-swing*.25;}
+ const blink=1-.92*Math.exp(-Math.pow(((phase*.15+1)%4.7-2.6)/.075,2));ch.eyes.forEach(e=>e.scale.y=.115*blink);
 }
-seam(torso,trim,[[-.33,.12,.17],[-.20,.10,.245],[.02,.12,.26],[.22,.11,.23],[.34,.14,.16]],.009);
-// Sculpted smaller adult-proportioned head; oval cranium, defined jaw and facial planes.
-const head=group(torso,0,1.39,0);
-profile(head,skin,[[-.25,.025],[-.23,.14],[-.17,.23],[-.08,.285],[.02,.303],[.14,.32],[.27,.316],[.38,.29],[.47,.22],[.51,.02]],0,0,0,.87);
-ell(head,skin,0,-.145,.145,.19,.105,.15);
-for(const s of [-1,1]){
- ell(head,skin,s*.29,.025,.005,.066,.123,.078);
- ell(head,lip,s*.323,.028,.052,.025,.071,.025);
- ell(head,skin,s*.156,.012,.191,.132,.105,.091);
- ell(head,skin,s*.13,.167,.214,.132,.065,.060);
+const floor=mesh(scene,new THREE.PlaneGeometry(200,200),mat(0xf4f3ef));floor.rotation.x=-Math.PI/2;floor.position.y=-.065;floor.castShadow=false;
+// Subtle floor grid gives real camera parallax.
+const grid=new THREE.GridHelper(100,100,0xdedee6,0xe7e6ea);grid.position.y=-.055;scene.add(grid);
+function label(text,color='#242633'){const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');x.fillStyle=color;x.textAlign='center';x.textBaseline='middle';x.font='700 54px Arial';x.fillText(text,256,64);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sp.scale.set(2.5,.625,1);return sp;}
+function propGroup(){const g=new THREE.Group();scene.add(g);return g;}
+const question=propGroup();const q=label('?', '#6552e8');q.scale.set(2.4,1.0,1);question.add(q);
+const product=propGroup();const pack=mesh(product,new RoundedBoxGeometry(.92,1.25,.78,5,.075),paper,0,.65,0);mesh(product,new RoundedBoxGeometry(.93,.26,.79,4,.055),violet,0,1.24,0);mesh(product,new RoundedBoxGeometry(.53,.43,.015,3,.015),violet,0,.72,.397);const prodLabel=label('ПРОДУКТ','#6552e8');prodLabel.position.set(0,-.25,0);product.add(prodLabel);
+const factory=propGroup();mesh(factory,new RoundedBoxGeometry(1.55,1.13,.91,4,.06),ink,0,.56,0);for(let i=0;i<3;i++){mesh(factory,new THREE.BoxGeometry(.23,.50,.92),ink,-.49+i*.49,1.25,0);mesh(factory,new THREE.BoxGeometry(.20,.24,.025),paper,-.47+i*.47,.65,.47);}const facLabel=label('КОМПАНИЯ');facLabel.position.y=-.25;factory.add(facLabel);
+const token=propGroup();const coin=mesh(token,new THREE.CylinderGeometry(.42,.42,.12,48),gold);coin.rotation.x=Math.PI/2;const rub=label('₽','#7a5320');rub.scale.set(.82,.32,1);rub.position.z=.09;token.add(rub);
+const network=propGroup();const nodes=[],links=[];
+const locs=[V(0,.35,0),V(-2.2,.35,-1.7),V(2.2,.35,-1.7),V(-3.7,.35,-3.9),V(-.95,.35,-3.9),V(.95,.35,-3.9),V(3.7,.35,-3.9)];
+for(let i=0;i<locs.length;i++){const n=new THREE.Group();network.add(n);n.position.copy(locs[i]);ball(n,i===0?violet:ink,.23,0,1.07,0);const b=rod(n,i===0?violet:ink);connect(b,V(0,.23,0),V(0,.81,0),.065);for(const s of [-1,1]){connect(rod(n,i===0?violet:ink),V(0,.72,0),V(s*.31,.41,0),.05);connect(rod(n,i===0?violet:ink),V(0,.27,0),V(s*.19,-.24,0),.055);}nodes.push(n);}
+for(const [a,b] of [[0,1],[0,2],[1,3],[1,4],[2,5],[2,6]]){const start=locs[a].clone().setY(.09),end=locs[b].clone().setY(.09),m=mesh(network,new THREE.CylinderGeometry(.035,.035,1,10),violet);links.push({m,start,end});}
+const duration=29;
+const shots=[
+ {at:0,who:'ИЛЬЯ',text:'Привет! Я занимаюсь <em>сетевым бизнесом.</em>',cam:[3,3.25,9.3],look:[0,1.6,0]},
+ {at:4.2,who:'ДРУГ',text:'Сетевой? А что ты <em>вообще делаешь?</em>',cam:[-3.1,2.7,7.2],look:[1.0,1.7,0]},
+ {at:8.4,who:'ИЛЬЯ',text:'Знакомлю людей <em>с продуктом.</em>',cam:[3.8,3.5,8.0],look:[0,1.6,0]},
+ {at:13.0,who:'ДРУГ',text:'И откуда берутся <em>деньги?</em>',cam:[-3.2,2.8,7.0],look:[.55,1.6,0]},
+ {at:17.1,who:'ИЛЬЯ',text:'Из продаж и <em>товарооборота.</em>',cam:[3.1,4.0,9.0],look:[0,1.35,0]},
+ {at:22.0,who:'ИЛЬЯ',text:'А вместе можно построить <em>целую команду.</em>',cam:[0,9.6,11.8],look:[0,.55,-1.5]}
+];
+const smooth=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b),lerp=THREE.MathUtils.lerp,clamp=THREE.MathUtils.clamp;
+function appear(g,amount){g.visible=amount>.001;g.scale.setScalar(Math.max(.001,amount));}
+function words(s){const out=[];let i=0,accent=false;for(const token of s.split(/(<em>|<\/em>|\s+)/)){if(token==='<em>'){accent=true;continue;}if(token==='</em>'){accent=false;continue;}if(!token.trim()){out.push(token);continue;}out.push('<span class="'+(accent?'accent':'')+'" style="--i:'+i+++'">'+token+'</span>');}return out.join('');}
+const copy=document.getElementById('words'),speaker=document.getElementById('speaker'),shotLabel=document.getElementById('shot'),seek=document.getElementById('seek'),timeLabel=document.getElementById('time');
+let playhead=0,playing=false,muted=false,activeShot=-1,previous=0,audio=null;
+function setShot(i){activeShot=i;copy.innerHTML=words(shots[i].text);speaker.textContent=shots[i].who;shotLabel.textContent=String(i+1).padStart(2,'0')+' / 06';}
+function initAudio(){if(!audio){const C=window.AudioContext||window.webkitAudioContext;if(C)audio=new C();}if(audio?.state==='suspended')audio.resume().catch(()=>{});}
+function tone(f1,f2,length,volume=.07,type='sine'){if(muted||!audio||audio.state!=='running')return;const o=audio.createOscillator(),g=audio.createGain(),now=audio.currentTime;o.type=type;o.frequency.setValueAtTime(f1,now);o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),now+length);g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(volume,now+.025);g.gain.exponentialRampToValueAtTime(.0001,now+length);o.connect(g).connect(audio.destination);o.start();o.stop(now+length+.03);}
+function swoosh(){tone(220,62,.32,.045,'triangle');}
+function pop(){tone(410,180,.15,.065,'sine');}
+function chime(){tone(660,870,.24,.065);tone(990,1320,.31,.035);}
+const cues=[[.05,swoosh],[.8,pop],[4.2,swoosh],[5.3,pop],[6.1,pop],[7.0,chime],[8.4,swoosh],[9.2,pop],[10.5,chime],[13,swoosh],[14,pop],[17.1,swoosh],[18.1,chime],[19.1,pop],[22,swoosh],[23.1,pop],[23.8,pop],[24.5,pop],[25.2,chime],[26.1,chime]];
+function render(t){
+ let i=0;for(let j=1;j<shots.length;j++)if(t>=shots[j].at)i=j;if(i!==activeShot)setShot(i);
+ const s=shots[i],prev=shots[Math.max(0,i-1)],f=i===0?1:smooth(s.at,s.at+1.25,t),cp=new THREE.Vector3(...prev.cam).lerp(new THREE.Vector3(...s.cam),f),look=new THREE.Vector3(...prev.look).lerp(new THREE.Vector3(...s.look),f);
+ const aspect=innerWidth/innerHeight,fit=Math.max(1,.82/aspect),transition=i===0?0:Math.sin(Math.PI*f);
+ cp.sub(look).multiplyScalar(fit*(1-.055*transition)).add(look);camera.position.copy(cp);camera.lookAt(look);camera.fov=40+transition*6;camera.updateProjectionMatrix();
+ const enter=smooth(3.9,7.2,t),raw=clamp((t-3.9)/3.3,0,1),walk=smooth(3.9,4.2,t)*(1-smooth(6.7,7.2,t));
+ A.root.visible=t<26.0;A.root.position.set(-1.25*smooth(3.9,5.2,t),0,0);A.root.rotation.y=.16*smooth(3.9,5.2,t)-.15*smooth(8.4,9.4,t);
+ B.root.visible=t>=3.9&&t<26.0;B.root.position.set(6.1-4.8*enter,0,.10);B.root.rotation.y=lerp(-Math.PI*.48,-.16,smooth(6.65,7.4,t));
+ const wa=smooth(0,.4,t)*(1-smooth(2.2,3.0,t)),pt=smooth(8.4,9.0,t)*(1-smooth(11.9,12.7,t))+smooth(17.1,17.8,t)*(1-smooth(20.3,21.5,t));
+ pose(A,{wave:wa,point:pt,phase:t*6,bounce:.25,look:.12*Math.sin(t*.8)});
+ pose(B,{walk,think:smooth(6.9,7.4,t)*(1-smooth(8.1,8.5,t))+smooth(13,13.6,t)*(1-smooth(16.2,17,t)),phase:t*8,bounce:.15,look:-.18});
+ question.position.set(1.3,3.65,0);appear(question,(smooth(6.4,7.2,t)*(1-smooth(8.0,8.4,t))+smooth(13.2,13.8,t)*(1-smooth(16.6,17.1,t))));
+ product.position.set(lerp(-.75,.65,smooth(10.2,11.6,t)),.40+.25*Math.sin(Math.PI*smooth(10.2,11.6,t)),.8);product.rotation.y=t*.4;appear(product,smooth(8.65,9.3,t)*(1-smooth(12.1,12.9,t))+smooth(17.2,17.8,t)*(1-smooth(21,22,t)));
+ if(t>=17){product.position.set(0,.35,.9);product.rotation.y=.32;}
+ factory.position.set(-2.65,.18,-1.25);appear(factory,smooth(17.3,18.1,t)*(1-smooth(21.3,22,t)));
+ token.position.set(lerp(2.0,-.8,smooth(18.9,20.0,t)),1.0+.45*Math.sin(Math.PI*smooth(18.9,20,t)),.8);token.rotation.y=t*1.35;appear(token,smooth(18.1,18.7,t)*(1-smooth(21.1,22,t)));
+ network.position.set(0,0,-1.3);appear(network,smooth(22.0,22.9,t));for(let n=0;n<nodes.length;n++){const a=smooth(22.4+n*.45,23.0+n*.45,t);nodes[n].visible=a>.001;nodes[n].scale.setScalar(Math.max(.001,a));}
+ links.forEach(({m,start,end},j)=>{const a=smooth(22.7+j*.45,23.25+j*.45,t);m.visible=a>.001;const e=start.clone().lerp(end,a);m.position.copy(start).lerp(e,.5);m.quaternion.setFromUnitVectors(axis,e.clone().sub(start).normalize());m.scale.y=Math.max(.001,e.distanceTo(start));});
+ // Pull the two main characters apart as the network unfolds, then leave the connected team in view.
+ if(t>=22){const a=smooth(22,25.9,t);A.root.position.x=lerp(-1.25,-3.2,a);B.root.position.x=lerp(1.3,3.2,a);}
+ seek.value=t;timeLabel.textContent='00:'+String(Math.floor(t)).padStart(2,'0');renderer.render(scene,camera);
 }
-// Hairline and many overlapping sculpted locks with fine strand curves.
-ell(head,hair,0,.31,-.045,.323,.224,.286);ell(head,hair,0,.12,-.16,.299,.26,.15);
-for(const s of [-1,1])ell(head,hair,s*.277,.20,-.065,.047,.155,.16);
-for(let i=0;i<12;i++){
- const x=-.245+i*.044,z=.18+Math.sin(i/11*Math.PI)*.052,y=.34+Math.sin(i/11*Math.PI)*.08;
- const lock=ell(head,hair,x,y,z,.075,.105,.103);lock.rotation.z=-.42+i*.028;
- for(let j=0;j<3;j++){const a=x+(j-1)*.018;seam(head,hairHighlight,[[a-.045,y+.055,z+.035],[a-.012,y+.084,z+.064],[a+.018,y+.055,z+.096]],.0033);}
-}
-const eyes=[];
-for(const s of [-1,1]){
- const x=s*.133,y=.114;
- const socket=group(head,x,y,.245);ell(socket,white,0,0,0,.084,.047,.037);
- ell(socket,iris,0,0,.029,.035,.038,.015);const pupil=ell(socket,eye,0,0,.040,.018,.024,.008);eyes.push(socket);
- ell(socket,white,-.011,.013,.047,.009,.009,.004);
- tube(head,skin,[[x-.087,y,.245],[x-.048,y+.041,.274],[x+.035,y+.047,.274],[x+.083,y+.003,.245]],.014);
- tube(head,skin,[[x-.086,y-.004,.245],[x-.03,y-.038,.269],[x+.04,y-.037,.267],[x+.084,y,.244]],.011);
- tube(head,hair,[[x-.082,.200,.247],[x-.038,.218,.268],[x+.025,.222,.269],[x+.082,.201,.244]],.015);
-}
-ell(head,skin,0,.103,.277,.047,.111,.063);ell(head,skin,0,.007,.323,.057,.044,.058);
-for(const s of [-1,1]){ell(head,skin,s*.042,-.011,.301,.034,.026,.037);ell(head,stubble,s*.029,-.027,.325,.013,.009,.008);}
-tube(head,lip,[[-.084,-.085,.242],[-.04,-.075,.277],[0,-.083,.284],[.04,-.075,.277],[.084,-.085,.242]],.012);
-tube(head,mouth,[[-.083,-.085,.252],[0,-.097,.286],[.083,-.085,.252]],.008);
-tube(head,lip,[[-.071,-.094,.252],[0,-.113,.281],[.071,-.094,.252]],.013);
-// Subtle beard stubble, distributed along jaw rather than a solid painted beard.
-for(let i=0;i<94;i++){const a=-1.05+2.10*((i*47%97)/97),yy=-.205+.095*((i*19%101)/101),rx=.20+(yy+.205)*.72;const x=Math.sin(a)*rx,z=Math.cos(a)*rx*.86+.043;if(Math.abs(x)<.075&&yy>-.13)continue;const dot=ell(head,stubble,x,yy,z,.0035,.005,.0027);dot.castShadow=false;}
-const arms=[],legs=[];
-for(const s of [-1,1]){
- const shoulder=group(torso,s*.49,.88,0);
- profile(shoulder,shirt,[[-.29,.155],[-.285,.174],[-.08,.188],[.08,.176],[.14,.08],[.14,.001]],0,0,0,.96);
- profile(shoulder,trim,[[-.30,.155],[-.285,.163],[-.265,.164]],0,0,0,.96);
- profile(shoulder,skin,[[-.53,.102],[-.50,.114],[-.32,.132],[-.27,.135]],0,0,0,.93);
- const elbow=group(shoulder,0,-.51,0);ell(elbow,skin,0,0,0,.112,.105,.111);
- profile(elbow,skin,[[-.47,.071],[-.39,.082],[-.25,.105],[-.10,.118],[0,.109]],0,0,0,.91);
- const hand=group(elbow,0,-.46,0);ell(hand,skin,0,-.108,0,.106,.145,.065);
- for(let i=0;i<4;i++){const x=-.073+i*.048,len=[.115,.143,.138,.10][i];const finger=group(hand,x,-.195,0);finger.rotation.x=-.11-i*.035;ell(finger,skin,0,-len*.45,0,.027,len*.64,.029);ell(finger,nails,0,-len*.77,.022,.018,.030,.007);}
- const thumb=ell(hand,skin,-s*.105,-.095,.032,.039,.096,.037);thumb.rotation.z=-s*.48;
- arms.push({shoulder,elbow,s});
- const leg=group(hips,s*.235,-.11,0);
- profile(leg,pants,[[-.94,.131],[-.83,.148],[-.55,.168],[-.22,.199],[.01,.213],[.09,.14]],0,0,0,1.04);
- seam(leg,stitch,[[s*.18,-.12,.05],[s*.18,-.33,.06],[s*.16,-.58,.05],[s*.132,-.87,.04]],.007);
- const knee=group(leg,0,-.91,0);ell(knee,pants,0,0,0,.137,.15,.142);
- profile(knee,pants,[[-.76,.10],[-.68,.111],[-.49,.128],[-.26,.15],[-.06,.14]],0,0,0,1.05);
- seam(knee,stitch,[[s*.139,-.04,.04],[s*.148,-.25,.035],[s*.12,-.55,.03],[s*.10,-.72,.025]],.006);
- for(let k=0;k<3;k++)seam(knee,stitch,[[-.08,-.64-k*.036,.083],[0,-.66-k*.036,.105],[.08,-.64-k*.036,.083]],.005);
- const foot=group(knee,0,-.76,0);
- rb(foot,sole,.30,.095,.57,0,-.19,.12,.04);
- ell(foot,shoe,0,-.105,.145,.145,.13,.275);ell(foot,shoe,0,-.035,-.035,.13,.15,.13);
- for(let i=0;i<4;i++)seam(foot,sole,[[-.082,-.012-i*.012,.065+i*.043],[0,.009-i*.012,.072+i*.043],[.082,-.012-i*.012,.065+i*.043]],.011);
- seam(foot,stitch,[[-.13,-.126,-.08],[-.14,-.132,.12],[-.10,-.144,.29]],.006);
- legs.push({leg,knee,foot,s});
-}
-// Second independently articulated character, with a different outfit and hairstyle color.
-const guest=rig.clone(true);scene.add(guest);guest.visible=false;
-const originalNodes=[],guestNodes=[];rig.traverse(n=>originalNodes.push(n));guest.traverse(n=>guestNodes.push(n));
-const corresponding=n=>guestNodes[originalNodes.indexOf(n)];
-const guestHips=corresponding(hips),guestTorso=corresponding(torso),guestHead=corresponding(head);
-const guestArms=arms.map(a=>({s:a.s,shoulder:corresponding(a.shoulder),elbow:corresponding(a.elbow)}));
-const guestLegs=legs.map(a=>({s:a.s,leg:corresponding(a.leg),knee:corresponding(a.knee),foot:corresponding(a.foot)}));
-const guestEyes=eyes.map(corresponding);
-const guestColors=new Map([[shirt,fabric(0x397d70)],[trim,fabric(0x28594e)],[pants,fabric(0x48494d)],[hair,mat(0x684a35,.62)],[hairHighlight,mat(0x866343,.72)],[skin,skinMat(0xc98e69)],[shoe,mat(0xe9e3d7,.54)],[iris,mat(0x486658,.4)],[stubble,mat(0x78523e,.9)],[lip,mat(0xa46e5c,.73)],[nails,mat(0xc59279,.65)]]);
-guest.traverse(n=>{if(n.isMesh&&guestColors.has(n.material))n.material=guestColors.get(n.material);});
-guest.scale.setScalar(.97);guestHead.scale.set(1.045,.98,1.035);guestTorso.scale.x=.94;
-let introStart=performance.now();
-const smoothstep=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
-function animateArrival(elapsed,t,dt){
- const shift=smoothstep(4.65,5.75,elapsed),arrive=smoothstep(4.8,8.0,elapsed),turn=smoothstep(7.5,8.1,elapsed);
- rig.position.x=-1.05*shift;
- guest.visible=elapsed>=4.8;
- const raw=THREE.MathUtils.clamp((elapsed-4.8)/3.2,0,1);
- const travel=1-Math.pow(1-raw,1.3);
- guest.position.set(6.7-5.58*travel,0,-.35+.44*travel);
- guest.rotation.y=THREE.MathUtils.lerp(-Math.PI*.48,-.13,turn);
- const gait=smoothstep(4.8,5.05,elapsed)*(1-smoothstep(7.45,8.0,elapsed));
- const phase=(elapsed-4.8)*8.2,cycle=reduced?0:phase;
- guestHips.position.y=1.98+(reduced?0:Math.abs(Math.sin(cycle))*.075*gait);
- guestHips.rotation.z=Math.sin(cycle)*.035*gait;
- guestTorso.rotation.y=Math.sin(cycle)*.09*gait;
- guestHead.rotation.y=.12*(1-turn)-.13*turn;
- guestHead.rotation.z=Math.sin(t*1.6+.7)*.035;
- const hello=smoothstep(8.05,8.35,elapsed)*(1-smoothstep(9.4,9.85,elapsed));
- for(const {shoulder,elbow,s} of guestArms){
-  shoulder.rotation.z=s*.17+(s===-1?-1.5*hello:0);
-  shoulder.rotation.x=s*Math.sin(cycle)*.55*gait;
-  elbow.rotation.x=-.14-.35*gait*Math.max(0,Math.sin(cycle*s));
-  elbow.rotation.z=s===-1?-hello*(.55+.36*Math.sin(t*7)):0;
- }
- for(const {leg,knee,s} of guestLegs){leg.rotation.x=s*Math.sin(cycle)*.52*gait;leg.rotation.z=s*.025;knee.rotation.x=Math.max(0,-s*Math.sin(cycle))*.7*gait;}
- const blink=1-.93*Math.exp(-Math.pow(((t+1.6)%4.5-2.8)/.075,2));guestEyes.forEach(e=>e.scale.y=reduced?1:blink);
- // Keep both characters on screen; platform widens seamlessly with the scene.
- disk.scale.x=1+.64*shift;disk.scale.z=1+.13*shift;
- return shift;
-}
-const ground=mesh(scene,new THREE.PlaneGeometry(200,200),mat(0xe9e9ee),0,-.22,0);ground.rotation.x=-Math.PI/2;ground.castShadow=false;const disk=mesh(scene,new THREE.CylinderGeometry(2.05,2.12,.16,96),mat(0xf3f2f7,.52),0,-.13,0);disk.receiveShadow=true;
-let mode='wave';const buttons=[...document.querySelectorAll('button[data-mode]')];buttons.forEach(b=>b.onclick=()=>{mode=b.dataset.mode;buttons.forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b));});});function chooseMode(next){mode=next;buttons.forEach(b=>{b.classList.toggle('active',b.dataset.mode===next);b.setAttribute('aria-pressed',String(b.dataset.mode===next));});}const greetingWords='<div class="line"><span style="--i:0">Привет!</span></div><div class="line"><span style="--i:1">Меня</span> <span style="--i:2">зовут</span> <span class="name" style="--i:3">Илья!</span></div>';
-const businessWords='<div class="line"><span style="--i:0">Я</span> <span style="--i:1">занимаюсь</span></div><div class="line"><span class="name" style="--i:2">сетевым</span> <span class="name" style="--i:3">бизнесом</span></div>';
-let phraseTimer,exitTimer,autoGesture=true;
-function showWords(markup){const previous=document.getElementById('words');const next=previous.cloneNode(false);next.classList.remove('leaving');next.innerHTML=markup;previous.replaceWith(next);}
-function startGreeting(){introStart=performance.now();rig.position.x=0;guest.visible=false;clearTimeout(phraseTimer);clearTimeout(exitTimer);autoGesture=true;showWords(greetingWords);chooseMode('wave');phraseTimer=setTimeout(()=>{document.getElementById('words').classList.add('leaving');exitTimer=setTimeout(()=>{showWords(businessWords);if(autoGesture)chooseMode('idle');},380);},2300);}
-buttons.forEach(b=>b.addEventListener('click',()=>{autoGesture=false;}));
-document.getElementById('replay').onclick=startGreeting;startGreeting();
-const clock=new THREE.Clock(),mix={idle:1,walk:0,wave:0,dance:0},reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
-function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clock.getDelta()),t=reduced?0:clock.elapsedTime;for(const k in mix)mix[k]=THREE.MathUtils.lerp(mix[k],k===mode?1:0,1-Math.exp(-dt*8));const w=mix.walk,v=mix.wave,d=mix.dance,a=t*6,b=t*4;
-hips.position.y=1.98+Math.sin(t*2)*.018*(1-w)+Math.abs(Math.sin(a))*.09*w+Math.abs(Math.sin(b))*.12*d;hips.rotation.z=Math.sin(b)*.09*d;torso.rotation.z=Math.sin(b)*.08*d;torso.rotation.y=Math.sin(a)*.09*w+Math.sin(b)*.16*d;head.rotation.z=Math.sin(t*1.5)*.045+v*.10+Math.sin(b)*.09*d;head.rotation.y=Math.sin(t*.7)*.09+Math.sin(b)*.13*d;
-for(const {shoulder,elbow,s} of arms){shoulder.rotation.z=s*(.17+d*(.65+.35*Math.sin(b+s)));shoulder.rotation.x=s*Math.sin(a)*.55*w+Math.sin(b+s)*.35*d;elbow.rotation.x=-.14-.35*w*Math.max(0,Math.sin(a*s))-.32*d;if(s===1){shoulder.rotation.z+=v*1.85;elbow.rotation.z=v*(.6+.44*Math.sin(t*7));}else{elbow.rotation.z=0;}}
-for(const {leg,knee,s} of legs){leg.rotation.x=s*Math.sin(a)*.49*w+Math.sin(b+s)*.15*d;leg.rotation.z=s*(.025+d*.14);knee.rotation.x=Math.max(0,-s*Math.sin(a))*.75*w+(.12+.1*Math.sin(b))*d;}
-const blink=reduced?1:1-.93*Math.exp(-Math.pow((t%4.5-2.8)/.075,2));eyes.forEach(e=>e.scale.y=blink);animateArrival((performance.now()-introStart)/1000,t,dt);controls.update();renderer.render(scene,camera);}
-function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);if(innerWidth/innerHeight<.75){camera.position.copy(controls.target).add(new THREE.Vector3(4,1.7,13).multiplyScalar(Math.max(1,.65/(innerWidth/innerHeight))));controls.update();}}
-window.addEventListener('resize',resize);resize();frame();
+const panel=document.getElementById('panel'),pause=document.getElementById('pause'),sound=document.getElementById('sound');
+function setPlaying(v){playing=v;pause.textContent=v?'Ⅱ Пауза':'▶ Играть';if(v)initAudio();}
+document.getElementById('start').onclick=()=>{panel.classList.add('hidden');playhead=0;previous=0;setPlaying(true);};
+pause.onclick=()=>{panel.classList.add('hidden');if(playhead>=duration){playhead=0;previous=0;}setPlaying(!playing);};
+document.getElementById('restart').onclick=()=>{panel.classList.add('hidden');playhead=0;previous=0;activeShot=-1;setPlaying(true);};
+sound.onclick=()=>{muted=!muted;sound.textContent=muted?'Звук выкл.':'Звук вкл.';sound.setAttribute('aria-pressed',String(!muted));if(!muted)initAudio();};
+seek.oninput=()=>{playhead=Number(seek.value);previous=playhead;render(playhead);};
+const clock=new THREE.Clock();function frame(){requestAnimationFrame(frame);const dt=Math.min(.07,clock.getDelta());if(playing){previous=playhead;playhead=Math.min(duration,playhead+dt);for(const [at,fn] of cues)if(previous<at&&playhead>=at)fn();if(playhead>=duration)setPlaying(false);}render(playhead);}
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.setSize(innerWidth,innerHeight);}addEventListener('resize',resize,{passive:true});frame();
 </script></body></html>
