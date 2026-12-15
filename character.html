@@ -1,0 +1,46 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>MINI / 3D Character</title><style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#e9e9ee;color:#171923;font:13px system-ui,sans-serif}#stage{position:fixed;inset:0}canvas{display:block;touch-action:none}header{position:fixed;top:24px;left:25px;right:25px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;letter-spacing:.15em;font-size:10px}header strong{font-size:20px;letter-spacing:-.08em}footer{position:fixed;bottom:max(25px,env(safe-area-inset-bottom));left:0;right:0;display:grid;justify-items:center;gap:12px;pointer-events:none}nav{display:flex;gap:5px;padding:5px;border:1px solid #fff9;border-radius:100px;background:#ffffffa8;backdrop-filter:blur(16px);pointer-events:auto;box-shadow:0 12px 40px #272a4516}button{border:0;border-radius:100px;background:transparent;color:#31323c;padding:11px 17px;font:600 12px system-ui;cursor:pointer}button.active{background:#242536;color:white}button:focus-visible{outline:2px solid #7d68ff;outline-offset:3px}small{font-size:10px;letter-spacing:.07em;color:#6b6d7f}#err{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none}#err:empty{display:none}@media(max-width:500px){header{top:18px;left:18px;right:18px}button{padding:10px 12px}small{font-size:9px}}
+</style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head><body><div id="stage"></div><header><strong>mini.</strong><span>CHARACTER LAB / 01</span></header><footer><nav aria-label="Анимации"><button class="active" data-mode="idle">Стоять</button><button data-mode="walk">Ходить</button><button data-mode="wave">Махать</button><button data-mode="dance">Танцевать</button></nav><small>Потяни, чтобы повернуть · щипок или колесо — масштаб</small></footer><div id="err" role="status"></div><script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true});}catch(e){document.getElementById('err').textContent='Для просмотра нужен WebGL';throw e;}
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.getElementById('stage').appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xe9e9ee);scene.fog=new THREE.Fog(0xe9e9ee,13,35);
+const pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment();scene.environment=pmrem.fromScene(room,.05).texture;room.dispose();pmrem.dispose();
+const camera=new THREE.PerspectiveCamera(36,innerWidth/innerHeight,.1,80);camera.position.set(6,3.8,11);
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,2.1,0);controls.enableDamping=true;controls.enablePan=false;controls.minDistance=5.5;controls.maxDistance=20;controls.maxPolarAngle=Math.PI*.49;controls.update();
+scene.add(new THREE.HemisphereLight(0xfffaff,0x9ca5c4,1.8));const key=new THREE.DirectionalLight(0xffefe0,3);key.position.set(4,8,6);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-5;key.shadow.camera.right=5;key.shadow.camera.top=5;key.shadow.camera.bottom=-5;key.shadow.normalBias=.035;scene.add(key);const rim=new THREE.DirectionalLight(0xa6b6ff,2);rim.position.set(-4,5,-4);scene.add(rim);
+function mat(color,roughness=.65){return new THREE.MeshStandardMaterial({color,roughness});}
+const skin=mat(0xeeb38d,.62),hair=mat(0x28212c,.55),shirt=mat(0x7771e8,.78),pants=mat(0x33394c,.82),sole=mat(0xf6f5f0,.7),shoe=mat(0xe9e8ff,.45),eye=mat(0x232339,.2),white=mat(0xfff9f2,.45),mouth=mat(0x9b5051,.8),trim=mat(0x5953b6);
+const rig=new THREE.Group();scene.add(rig);
+function group(parent,x,y,z){const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);return g;}
+function mesh(parent,geo,material,x,y,z,sx=1,sy=1,sz=1){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+const sphere=new THREE.SphereGeometry(1,32,24);
+const ell=(p,m,x,y,z,sx,sy,sz)=>mesh(p,sphere,m,x,y,z,sx,sy,sz);
+const rb=(p,m,w,h,d,x,y,z,r=.1)=>mesh(p,new RoundedBoxGeometry(w,h,d,5,r),m,x,y,z);
+const hips=group(rig,0,1.42,0);rb(hips,pants,.98,.44,.61,0,.03,0,.18);
+const torso=group(hips,0,.15,0);rb(torso,shirt,1.16,1.10,.76,0,.48,0,.23);ell(torso,trim,0,.99,0,.32,.11,.29);ell(torso,skin,0,1.09,0,.24,.25,.23);
+const head=group(torso,0,1.55,0);ell(head,skin,0,.19,0,.69,.73,.60);for(const s of [-1,1])ell(head,skin,s*.68,.12,0,.14,.21,.14);
+// Hair cap and sculpted swept fringe.
+ell(head,hair,0,.52,-.10,.70,.53,.60);ell(head,hair,0,.32,-.24,.67,.57,.45);for(let i=0;i<6;i++){const m=ell(head,hair,-.47+i*.18,.63+Math.sin(i*.65)*.08,.38,.24,.23,.26);m.rotation.z=-.42;}
+for(const s of [-1,1]){ell(head,skin,s*.68,.11,.04,.12,.17,.13);const brow=ell(head,hair,s*.25,.40,.545,.17,.045,.045);brow.rotation.z=s*-.10;ell(head,white,s*.25,.22,.555,.145,.16,.08);}
+const eyes=[-1,1].map(s=>ell(head,eye,s*.25,.215,.625,.080,.102,.035));for(const s of [-1,1])ell(head,white,s*.25-.023,.25,.654,.024,.027,.014);
+ell(head,skin,0,.065,.601,.107,.116,.14);
+const smileCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(-.155,-.13,.53),new THREE.Vector3(-.075,-.18,.567),new THREE.Vector3(.025,-.19,.57),new THREE.Vector3(.14,-.125,.54)]);mesh(head,new THREE.TubeGeometry(smileCurve,24,.026,8,false),mouth,0,0,0);
+const arms=[],legs=[];for(const s of [-1,1]){
+ const shoulder=group(torso,s*.62,.84,0);ell(shoulder,shirt,0,-.17,0,.25,.29,.26);const elbow=group(shoulder,0,-.36,0);ell(elbow,skin,0,-.22,0,.15,.29,.16);ell(elbow,skin,0,-.49,0,.19,.21,.14);ell(elbow,skin,-s*.13,-.45,.055,.085,.12,.09);arms.push({shoulder,elbow,s});
+ const leg=group(hips,s*.28,-.11,0);rb(leg,pants,.42,.60,.49,0,-.27,0,.16);const knee=group(leg,0,-.53,0);rb(knee,pants,.37,.57,.43,0,-.21,0,.14);const foot=group(knee,0,-.51,0);rb(foot,sole,.46,.12,.79,0,-.14,.15,.055);rb(foot,shoe,.45,.28,.74,0,0,.15,.13);for(let i=0;i<3;i++)rb(foot,sole,.25,.028,.045,0,.135,.11+i*.09,.013);legs.push({leg,knee,foot,s});
+}
+const ground=mesh(scene,new THREE.PlaneGeometry(200,200),mat(0xe9e9ee),0,-.22,0);ground.rotation.x=-Math.PI/2;ground.castShadow=false;const disk=mesh(scene,new THREE.CylinderGeometry(2.05,2.12,.16,96),mat(0xf3f2f7,.52),0,-.13,0);disk.receiveShadow=true;
+let mode='idle';const buttons=[...document.querySelectorAll('button[data-mode]')];buttons.forEach(b=>b.onclick=()=>{mode=b.dataset.mode;buttons.forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b));});});buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.classList.contains('active'))));
+const clock=new THREE.Clock(),mix={idle:1,walk:0,wave:0,dance:0},reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clock.getDelta()),t=reduced?0:clock.elapsedTime;for(const k in mix)mix[k]=THREE.MathUtils.lerp(mix[k],k===mode?1:0,1-Math.exp(-dt*8));const w=mix.walk,v=mix.wave,d=mix.dance,a=t*6,b=t*4;
+hips.position.y=1.42+Math.sin(t*2)*.018*(1-w)+Math.abs(Math.sin(a))*.09*w+Math.abs(Math.sin(b))*.12*d;hips.rotation.z=Math.sin(b)*.09*d;torso.rotation.z=Math.sin(b)*.08*d;torso.rotation.y=Math.sin(a)*.09*w+Math.sin(b)*.16*d;head.rotation.z=Math.sin(t*1.5)*.045+v*.10+Math.sin(b)*.09*d;head.rotation.y=Math.sin(t*.7)*.09+Math.sin(b)*.13*d;
+for(const {shoulder,elbow,s} of arms){shoulder.rotation.z=s*(.17+d*(.65+.35*Math.sin(b+s)));shoulder.rotation.x=s*Math.sin(a)*.55*w+Math.sin(b+s)*.35*d;elbow.rotation.x=-.14-.35*w*Math.max(0,Math.sin(a*s))-.32*d;if(s===1){shoulder.rotation.z+=v*1.85;elbow.rotation.z=v*(.6+.44*Math.sin(t*7));}else{elbow.rotation.z=0;}}
+for(const {leg,knee,s} of legs){leg.rotation.x=s*Math.sin(a)*.49*w+Math.sin(b+s)*.15*d;leg.rotation.z=s*(.025+d*.14);knee.rotation.x=Math.max(0,-s*Math.sin(a))*.75*w+(.12+.1*Math.sin(b))*d;}
+const blink=reduced?1:1-.93*Math.exp(-Math.pow((t%4.5-2.8)/.075,2));eyes.forEach(e=>e.scale.y=.102*blink);controls.update();renderer.render(scene,camera);}
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);if(innerWidth/innerHeight<.75){camera.position.copy(controls.target).add(new THREE.Vector3(4,1.7,13).multiplyScalar(Math.max(1,.65/(innerWidth/innerHeight))));controls.update();}}
+window.addEventListener('resize',resize);resize();frame();
+</script></body></html>
